@@ -25,7 +25,9 @@ function presentOrder({ id, status, items, total, ...snapshot }) {
   };
 }
 
-export function createOrderHistoryRouter(db, config) {
+export function createOrderHistoryRouter(db, config, {
+  invoiceEmail = { enabled: false, deliver: async () => ({ status: 'disabled' }) },
+} = {}) {
   const router = Router();
   const sessions = createSessionService(db, { ttlSeconds: config.ttlSeconds });
   const { requireAuth } = createAuthentication(sessions, config);
@@ -69,6 +71,28 @@ export function createOrderHistoryRouter(db, config) {
     const invoice = await readInvoice(req);
     if (!invoice) return res.status(404).json({ error: 'Invoice not found.' });
     res.type('application/pdf').send(await renderInvoicePdf(invoice));
+  });
+  router.post('/invoices/:invoiceNumber/email', requireAuth, async (req, res) => {
+    const invoice = await readInvoice(req);
+    if (!invoice) return res.status(404).json({ error: 'Invoice not found.' });
+    if (!invoiceEmail.enabled) {
+      return res.status(503).json({
+        code: 'INVOICE_EMAIL_DISABLED',
+        error: 'Invoice email is not configured.',
+      });
+    }
+    const delivery = await invoiceEmail.deliver({
+      customerId: req.user.id,
+      invoiceNumber: invoice.invoiceNumber,
+    });
+    if (delivery.status === 'failed') {
+      return res.status(502).json({
+        code: 'INVOICE_EMAIL_FAILED',
+        error: 'The invoice remains available, but email delivery failed.',
+        invoiceEmail: delivery,
+      });
+    }
+    return res.json({ invoiceEmail: delivery });
   });
   router.use((error, req, res, next) => {
     if (res.headersSent) return next(error);

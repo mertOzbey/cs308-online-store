@@ -8,16 +8,24 @@ import { createCheckoutRouter } from './checkoutRoutes.js';
 import { createModerationRouter } from './moderationRoutes.js';
 import { createOrderHistoryRouter } from './orderHistoryRoutes.js';
 import { createReviewRouter } from './reviewRoutes.js';
+import { createConfiguredInvoiceEmailService } from './smtpConfig.js';
 
-export function createApp(prisma, { authConfig = readAuthConfig() } = {}) {
+export function createApp(prisma, {
+  authConfig = readAuthConfig(),
+  invoiceEmailService = createConfiguredInvoiceEmailService(prisma),
+} = {}) {
   const app = express();
   app.use(express.json({ limit: '16kb' }));
   app.use('/api/auth', createAuthRouter(prisma, authConfig));
   app.use('/api/deliveries', createDeliveryRouter(prisma, authConfig));
-  app.use('/api/checkout', createCheckoutRouter(prisma, authConfig));
+  app.use('/api/checkout', createCheckoutRouter(prisma, authConfig, {
+    invoiceEmail: invoiceEmailService,
+  }));
   app.use('/api/moderation', createModerationRouter(prisma, authConfig));
   app.use('/api', createReviewRouter(prisma, authConfig));
-  app.use('/api', createOrderHistoryRouter(prisma, authConfig));
+  app.use('/api', createOrderHistoryRouter(prisma, authConfig, {
+    invoiceEmail: invoiceEmailService,
+  }));
 
   app.get('/', (req, res) => {
     res.json({ message: 'CS308 backend is running' });

@@ -113,6 +113,16 @@ test('decline then approval uses server prices, commits once and replays exactly
   assert.equal(first.order.total, '24.68');
   assert.equal(first.order.items[0].unitPrice, '12.34');
   assert.equal(first.order.items[0].quantity, 2);
+  const headers = { Cookie: `${config.cookieName}=${sessionToken}` };
+  const history = await fetch(base + '/api/orders', { headers });
+  assert.equal(history.status, 200);
+  const [entry] = await history.json();
+  assert.deepEqual(entry, { ...first.order, invoiceUrl: '/api/invoices/' + first.order.invoiceNumber });
+  const invoice = await fetch(base + entry.invoiceUrl, { headers });
+  assert.equal(invoice.status, 200);
+  const receipt = await invoice.json();
+  assert.equal(receipt.orderId, first.order.orderId);
+  assert.equal(receipt.total, first.order.total);
   assert.deepEqual(await counts(), { stockQuantity: 3, salesCount: 2 });
   assert.equal(await db.order.count({ where: { customerId: buyer.id } }), 1);
 
@@ -126,6 +136,18 @@ test('decline then approval uses server prices, commits once and replays exactly
   assert.equal(changed.status, 409);
   assert.equal((await changed.json()).code, 'IDEMPOTENCY_KEY_REUSED');
   assert.deepEqual(await counts(), { stockQuantity: 3, salesCount: 2 });
+});
+
+test('a product removed after entering the cart returns a stock conflict', async () => {
+  await db.product.delete({ where: { id: product.id } });
+  const response = await checkout(requestBody(randomUUID()));
+  assert.equal(response.status, 409);
+  const body = await response.json();
+  assert.equal(body.code, 'STOCK_CONFLICT');
+  assert.deepEqual(body.items, [{
+    productId: product.id, requestedQuantity: 2, availableQuantity: 0, reason: 'PRODUCT_NOT_FOUND',
+  }]);
+  assert.equal(await db.order.count({ where: { customerId: buyer.id } }), 0);
 });
 
 test('client totals and customer IDs are rejected instead of reaching payment', async () => {

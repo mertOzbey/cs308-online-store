@@ -59,10 +59,18 @@ async function quoteCurrentCatalog(prisma, items) {
     select: { id: true, price: true },
   });
   const productsById = new Map(products.map((product) => [product.id, product]));
+  const missing = items.filter(item => !productsById.has(item.productId));
+  if (missing.length) {
+    throw Object.assign(new Error('Some items are no longer available in the requested quantity.'), {
+      code: 'STOCK_CONFLICT',
+      items: missing.map(({ productId, quantity }) => ({
+        productId, requestedQuantity: quantity, availableQuantity: 0, reason: 'PRODUCT_NOT_FOUND',
+      })),
+    });
+  }
   let total = 0n;
   for (const item of items) {
     const product = productsById.get(item.productId);
-    if (!product) throw new MockPaymentRequestError('Every checkout item must exist in the current catalog.');
     total += parsePrice(product.price) * BigInt(item.quantity);
   }
   if (total <= 0n) throw new MockPaymentRequestError('The checkout total must be positive.');

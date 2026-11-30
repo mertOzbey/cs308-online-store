@@ -85,11 +85,13 @@ export const invoiceOrderInclude = Object.freeze({
   items: Object.freeze({ orderBy: Object.freeze({ productId: 'asc' }) }),
 });
 
-export async function loadInvoiceData(db, { customerId, orderId }) {
+export async function loadInvoiceData(db, { customerId, orderId, invoiceNumber }) {
   positiveInteger(customerId, 'customerId');
-  positiveInteger(orderId, 'orderId');
+  const identifier = invoiceNumber === undefined
+    ? { id: positiveInteger(orderId, 'orderId') }
+    : { invoiceNumber: requiredText(invoiceNumber, 'invoiceNumber', 100) };
   const order = await db.order.findFirst({
-    where: { id: orderId, customerId },
+    where: { ...identifier, customerId },
     include: invoiceOrderInclude,
   });
   if (!order) throw new InvoiceDataError('Invoice not found.', 'INVOICE_NOT_FOUND');

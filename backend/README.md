@@ -172,6 +172,49 @@ The parsing and validation live in `src/productQuery.js`. The HTTP tests in
 `test/products.test.js`, `test/productSort.test.js` and `test/categories.test.js`
 use a fake Prisma client, so they do not need PostgreSQL.
 
+## Ratings and comments API (SCRUM-97)
+
+Implemented in `src/reviewRoutes.js`. Submissions use the existing session cookie
+(`requireAuth`, CUSTOMER role only) and the SCRUM-94 `canReviewProduct` query, in the
+same transaction as the writes. The customer always comes from the session; a
+`customerId` or any other unknown field in the body is rejected with 400.
+
+| Method and path | Body | Result |
+| --- | --- | --- |
+| `POST /api/products/:productId/reviews` | `{ "rating": 4, "comment": "..." }`, either or both | 201 if a comment was created, otherwise 200 |
+| `POST /api/products/:productId/ratings` | `{ "rating": 4 }` | 200 |
+| `POST /api/products/:productId/comments` | `{ "comment": "..." }` | 201 |
+| `GET /api/products/:productId` | | Product with category and `ratingSummary` |
+| `GET /api/products/:productId/comments` | | Approved comments only: `[{ id, text, createdAt }]` |
+
+Submission responses are `{ productId, rating, comment: { id, status } | null,
+ratingSummary: { average, count } }`. The comment text is not echoed back.
+
+Rules: `rating` is an integer from 1 to 5 (strings, decimals, `null` and booleans are
+400). `comment` is trimmed text of 1 to 2000 characters and is always stored as
+`pending`. Products the customer has not received (`processing`, `in-transit`) or
+that only another customer received answer 403. Unknown products answer 404.
+`ratingSummary.average` is computed from the current Rating rows on every read,
+rounded to two decimals, and is `null` when `count` is 0, so a new rating changes it
+immediately while the comment stays hidden until SCRUM-101 approves it.
+
+Contract notes recorded while integrating with SCRUM-94 and the existing API:
+
+- `Rating` is unique per customer and product, so a second rating replaces the
+  first (upsert); the average counts each customer once. `Comment` has no such key,
+  so each comment submission adds a new pending comment.
+- Eligibility is per product: any delivered order of that product owned by the
+  session's customer allows a rating and comments.
+- There was no single-product endpoint before. `GET /api/products/:productId` is new
+  for the SCRUM-104 product page. `GET /api/products` is unchanged, because
+  `test/cart.test.js` pins its response shape; it has no rating summary.
+- Public comments expose no author data. SCRUM-104 should agree a display name
+  with the team before adding one.
+
+`test/reviewInput.test.js` covers validation without a database.
+`test/reviewRoutes.test.js` runs against PostgreSQL through real registration,
+login, an approved checkout order and delivery status changes.
+
 ## Tests
 
 `npm test` requires `TEST_DATABASE_URL` pointing at a dedicated database whose

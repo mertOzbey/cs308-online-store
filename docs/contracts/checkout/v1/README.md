@@ -95,3 +95,24 @@ No HTTP route is mounted by this ticket. SCRUM-95 can return the object from
 `loadInvoiceData` for the on-screen invoice and use `loadInvoiceDocuments` for
 the PDF response, guaranteeing the two endpoints consume the same fields and
 rounding result.
+
+## Customer reads (SCRUM-95)
+
+All four GET endpoints use the authenticated session cookie. Each order query
+includes the session customer ID. Unauthenticated requests return 401. Foreign
+and missing identifiers produce the same 404 response for each resource.
+
+| Endpoint | Successful response |
+| --- | --- |
+| `/api/orders` | JSON array, newest purchase first (descending order ID breaks ties). Empty history is `[]`. |
+| `/api/orders/:orderId` | One entry in the same shape as the history list. |
+| `/api/invoices/:invoiceNumber` | The SCRUM-93 screen DTO, including the customer's purchase-time contact snapshot. |
+| `/api/invoices/:invoiceNumber/pdf` | The same invoice rendered as `application/pdf`. |
+
+Each history entry follows the approved fixture's order shape and adds
+`invoiceUrl`, a relative link to the JSON invoice. Append `/pdf` for the PDF.
+List and detail omit addresses, payment data and idempotency keys. Invoice
+lookup uses the stable number on Order; there is no independent invoice ID.
+SCRUM-92's HTTP checkout route is absent on the integration baseline
+(`c2a94e1`). The HTTP integration test uses SCRUM-90's actual order writer to
+create purchases, then reads them through these authenticated routes.

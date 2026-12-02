@@ -95,6 +95,20 @@ function Navbar({ cartItemCount = 0, account, onSignOut }) {
                 Products
               </NavLink>
             </li>
+            {account && (
+              <li className="nav-item">
+                <NavLink
+                  to="/orders"
+                  className={({ isActive }) =>
+                    `nav-link px-3 ${isActive ? 'fw-semibold' : ''}`
+                  }
+                  style={{ color: 'var(--color-navbar-link)' }}
+                  onClick={closeMenu}
+                >
+                  Orders
+                </NavLink>
+              </li>
+            )}
             {account?.role === 'PRODUCT_MANAGER' && (
               <li className="nav-item">
                 <NavLink

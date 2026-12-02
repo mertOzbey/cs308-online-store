@@ -9,6 +9,7 @@ import Placeholder from './pages/Placeholder'
 import CartPage from './pages/CartPage.jsx'
 import CheckoutPage from './pages/CheckoutPage.jsx'
 import InvoicePage from './pages/InvoicePage.jsx'
+import OrdersPage from './pages/OrdersPage.jsx'
 import AdminDeliveriesPage from './pages/AdminDeliveriesPage.jsx'
 import AdminModerationPage from './pages/AdminModerationPage.jsx'
 import { LoginPage, RegisterPage } from './pages/AuthPage.jsx'
@@ -86,6 +87,27 @@ function CheckoutRoute({ account, cart }) {
   )
 }
 
+function OrdersRoute({ account }) {
+  const location = useLocation()
+
+  if (account === undefined) {
+    return <p role="status">Checking your session…</p>
+  }
+
+  if (!account) {
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ returnTo: location.pathname }}
+      />
+    )
+  }
+
+  // Remount on account change so the previous customer's history never flashes.
+  return <OrdersPage key={account.id} />
+}
+
 function InvoiceRoute({ account }) {
   const location = useLocation()
 
@@ -147,6 +169,7 @@ function App() {
           />
           <Route path="/cart"  element={<CartPage cart={cart} account={account} />} />
           <Route path="/checkout" element={<CheckoutRoute account={account} cart={cart} />} />
+          <Route path="/orders" element={<OrdersRoute account={account} />} />
           <Route path="/orders/:orderId/invoice" element={<InvoiceRoute account={account} />} />
           <Route
             path="/admin/deliveries"

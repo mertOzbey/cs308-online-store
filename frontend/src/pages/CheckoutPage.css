@@ -97,7 +97,7 @@
   font-weight: 600;
 }
 
-.checkout-form select {
+.checkout-form input {
   width: 100%;
   min-height: 49px;
   padding: 12px;
@@ -133,7 +133,7 @@
 }
 
 .checkout-page a:focus-visible,
-.checkout-form select:focus-visible,
+.checkout-form input:focus-visible,
 .checkout-submit:focus-visible {
   outline: 3px solid var(--color-burgundy);
   outline-offset: 3px;

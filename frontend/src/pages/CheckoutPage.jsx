@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { formatPrice } from '../utils/productFormat.js'
+import { resolveTestCard, TEST_CARDS } from '../utils/testCard.js'
 import './CheckoutPage.css'
 
 function calculateTotal(items) {
@@ -20,7 +21,8 @@ export default function CheckoutPage({
   submitCheckout,
   onSuccess,
 }) {
-  const [paymentToken, setPaymentToken] = useState('')
+  const cardInput = useRef(null)
+  const [cardError, setCardError] = useState('')
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
   const [stockConflicts, setStockConflicts] = useState([])
@@ -42,8 +44,10 @@ export default function CheckoutPage({
     setError('')
     setStockConflicts([])
 
-    if (!paymentToken) {
-      setError('Please select a test card.')
+    const { paymentToken, error: validationError } = resolveTestCard(cardInput.current.value)
+    if (validationError) {
+      setCardError(validationError)
+      cardInput.current.focus()
       return
     }
 
@@ -167,36 +171,32 @@ export default function CheckoutPage({
           >
             <h2>Payment details</h2>
 
+            <label htmlFor="test-card">Test card number</label>
             <p className="checkout-hint" id="test-card-hint">
-              This is a test payment. Do not enter real card
-              information.
+              Use a demo number below. Please keep real card details private.
+              <br />Approval: <strong>{TEST_CARDS.approved}</strong>
+              <br />Decline: <strong>{TEST_CARDS.declined}</strong>
             </p>
-
-            <label htmlFor="test-card">
-              Test card
-            </label>
-
-            <select
+            <input
+              ref={cardInput}
               id="test-card"
-              name="paymentToken"
-              value={paymentToken}
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              spellCheck={false}
               disabled={pending}
               required
-              aria-describedby="test-card-hint"
-              onChange={(event) => {
-                setPaymentToken(event.target.value)
+              aria-invalid={Boolean(cardError)}
+              aria-describedby={cardError ? 'test-card-hint test-card-error' : 'test-card-hint'}
+              onChange={() => {
+                setCardError('')
                 setError('')
                 setStockConflicts([])
               }}
-            >
-              <option value="">Select a test card</option>
-              <option value="mock_approve">
-                Approved test card
-              </option>
-              <option value="mock_decline">
-                Declined test card
-              </option>
-            </select>
+            />
+            {cardError && (
+              <p id="test-card-error" className="checkout-error" role="alert">{cardError}</p>
+            )}
 
             {error && (
               <div className="checkout-error" role="alert">

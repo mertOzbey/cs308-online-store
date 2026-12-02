@@ -54,16 +54,22 @@ test('SCRUM-105 merged store, isolated mailbox and last-unit race', async t => {
     await shop.getByRole('heading', { name: 'Checkout', exact: true }).waitFor();
     await shop.getByText(lamp.name, { exact: true }).waitFor();
 
-    async function pay(token) {
-      await shop.getByLabel('Test card').selectOption(token);
+    async function pay(number, expectedToken) {
+      const field = shop.getByLabel('Test card number');
+      await field.fill(number);
       const [response] = await Promise.all([
         shop.waitForResponse(r => r.url() === origin + '/api/checkout'),
-        shop.getByRole('button', { name: 'Pay now' }).click(),
+        field.press('Enter'),
       ]);
+      const payload = response.request().postDataJSON();
+      assert.deepEqual(Object.keys(payload).sort(), ['idempotencyKey', 'items', 'paymentToken']);
+      assert.equal(payload.paymentToken, expectedToken);
+      const stored = await shop.evaluate(() => JSON.stringify([localStorage, sessionStorage]));
+      assert.ok(!stored.replace(/[ -]/g, '').includes(number.replaceAll(' ', '')));
       return { status: response.status(), body: await response.json() };
     }
     run.step = 'declined payment';
-    const decline = await pay('mock_decline');
+    const decline = await pay('4000 0000 0000 0002', 'mock_decline');
     assert.equal(decline.status, 402);
     assert.equal(decline.body.code, 'PAYMENT_DECLINED');
     assert.equal(await db.order.count(), 0);
@@ -72,7 +78,7 @@ test('SCRUM-105 merged store, isolated mailbox and last-unit race', async t => {
     await shop.getByRole('link', { name: 'Cart with 2 items' }).waitFor();
 
     run.step = 'approved payment and invoice';
-    const approved = await pay('mock_approve');
+    const approved = await pay('4242 4242 4242 4242', 'mock_approve');
     run.orderId = approved.body.order?.orderId ?? null;
     assert.equal(approved.status, 201);
     const order = approved.body.order;

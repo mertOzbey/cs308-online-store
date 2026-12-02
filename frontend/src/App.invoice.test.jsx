@@ -278,10 +278,10 @@ it('redirects successful checkout to the shared invoice', async () => {
   const fetchMock = mockApi()
   openPage('/checkout')
 
-  const card = await screen.findByLabelText('Test card')
+  const card = await screen.findByLabelText('Test card number')
 
   fireEvent.change(card, {
-    target: { value: 'mock_approve' },
+    target: { value: '4242 4242 4242 4242' },
   })
 
   fireEvent.click(

@@ -95,6 +95,11 @@ function Navbar({ cartItemCount = 0, account, onSignOut }) {
                 Products
               </NavLink>
             </li>
+            {(!account || account.role === 'CUSTOMER') && (
+              <li className="nav-item">
+                <NavLink to="/favorites" className="nav-link px-3" onClick={closeMenu}>Favorites</NavLink>
+              </li>
+            )}
             {account && (
               <li className="nav-item">
                 <NavLink

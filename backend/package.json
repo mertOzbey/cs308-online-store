@@ -7,7 +7,7 @@
     "node": ">=24.11.0 <25"
   },
   "scripts": {
-    "demo:regression": "npm --prefix ../frontend run build && node --test demo/progress.test.js",
+    "demo:regression": "npm --prefix ../frontend run build && node --test demo/*.test.js",
     "db:validate": "prisma validate",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",

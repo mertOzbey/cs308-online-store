@@ -1,3 +1,4 @@
+import { FavoriteControl } from '../components/Favorites.jsx'
 import ProductReviews from '../components/ProductReviews.jsx'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -96,6 +97,8 @@ export default function ProductDetailPage({
           >
             {stock.canAddToCart ? 'Add to cart' : 'Sold out'}
           </button>
+
+          <FavoriteControl product={product} />
 
           {cartMessage && <p role="status">{cartMessage}</p>}
 

@@ -1,4 +1,5 @@
 import express from 'express';
+import { createDeliveryRouter } from './deliveryRoutes.js';
 import { parseCartItems, validateCartStock } from './cartValidation.js';
 import { ProductQueryError, parseProductQuery } from './productQuery.js';
 import { readAuthConfig } from './authConfig.js';
@@ -12,6 +13,7 @@ export function createApp(prisma, { authConfig = readAuthConfig() } = {}) {
   const app = express();
   app.use(express.json({ limit: '16kb' }));
   app.use('/api/auth', createAuthRouter(prisma, authConfig));
+  app.use('/api/deliveries', createDeliveryRouter(prisma, authConfig));
   app.use('/api/checkout', createCheckoutRouter(prisma, authConfig));
   app.use('/api/moderation', createModerationRouter(prisma, authConfig));
   app.use('/api', createReviewRouter(prisma, authConfig));

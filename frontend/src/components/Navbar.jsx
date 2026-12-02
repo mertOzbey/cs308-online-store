@@ -109,6 +109,20 @@ function Navbar({ cartItemCount = 0, account, onSignOut }) {
                 </NavLink>
               </li>
             )}
+            {account?.role === 'PRODUCT_MANAGER' && (
+              <li className="nav-item">
+                <NavLink
+                  to="/admin/moderation"
+                  className={({ isActive }) =>
+                    `nav-link px-3 ${isActive ? 'fw-semibold' : ''}`
+                  }
+                  style={{ color: 'var(--color-navbar-link)' }}
+                  onClick={closeMenu}
+                >
+                  Comment moderation
+                </NavLink>
+              </li>
+            )}
           </ul>
 
           <form

@@ -85,12 +85,12 @@ it('SCRUM-91: keeps the cart after decline or stock conflict, then clears it on 
   fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
   await screen.findByRole('heading', { name: 'Checkout' })
 
-  fireEvent.change(screen.getByLabelText('Test card'), { target: { value: 'mock_decline' } })
+  fireEvent.change(screen.getByLabelText('Test card number'), { target: { value: '4000 0000 0000 0002' } })
   fireEvent.click(screen.getByRole('button', { name: 'Pay now' }))
   expect(await screen.findByRole('alert')).toHaveTextContent(declined.response.body.error)
   expect(screen.getByRole('link', { name: 'Cart with 1 items' })).toBeInTheDocument()
 
-  fireEvent.change(screen.getByLabelText('Test card'), { target: { value: 'mock_approve' } })
+  fireEvent.change(screen.getByLabelText('Test card number'), { target: { value: '4242 4242 4242 4242' } })
   fireEvent.click(screen.getByRole('button', { name: 'Pay now' }))
   expect(await screen.findByRole('alert')).toHaveTextContent(stockConflict.response.body.error)
   expect(screen.getByText(/Available: 1/)).toBeInTheDocument()

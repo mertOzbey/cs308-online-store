@@ -161,3 +161,11 @@ fixed error code. It does not store card fields, CVV, raw SMTP errors or another
 copy of the invoice/customer data. SMTP configuration accepts only the local
 Mailpit test hosts documented in `backend/.env.example` and never enables a
 public relay.
+
+### Entering a test number at checkout
+
+Use `4242 4242 4242 4242` for an approval or `4000 0000 0000 0002` for a
+decline. Submit either as 16 digits or four groups separated by spaces or
+hyphens. The form checks the Luhn check digit to catch typing errors, then
+maps only these two numbers to the corresponding mock payment tokens. Only
+the token is sent to the server. Authorization still comes from the mock bank.

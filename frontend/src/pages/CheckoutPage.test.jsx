@@ -53,9 +53,9 @@ function renderCheckout(
   return { submitCheckout, onSuccess }
 }
 
-function selectCard(token = 'mock_approve') {
-  fireEvent.change(screen.getByLabelText('Test card'), {
-    target: { value: token },
+function enterCard(number = '4242 4242 4242 4242') {
+  fireEvent.change(screen.getByLabelText('Test card number'), {
+    target: { value: number },
   })
 }
 
@@ -93,7 +93,7 @@ it('shows an empty cart without a payment button', () => {
 it('requires a labelled test card before submitting', () => {
   const { submitCheckout } = renderCheckout()
 
-  const field = screen.getByLabelText('Test card')
+  const field = screen.getByLabelText('Test card number')
 
   field.focus()
   expect(field).toHaveFocus()
@@ -101,10 +101,28 @@ it('requires a labelled test card before submitting', () => {
   pay()
 
   expect(screen.getByRole('alert')).toHaveTextContent(
-    'Please select a test card.'
+    'Enter a test card number.'
   )
 
   expect(submitCheckout).not.toHaveBeenCalled()
+})
+
+it.each([
+  ['4242x4242x4242x4242', /16 digits/],
+  ['4242 4242 4242 4243', /check digit/],
+  ['5555 5555 5555 4444', /listed test numbers/],
+])('reports invalid entry at the field without sending a request', (number, message) => {
+  const { submitCheckout } = renderCheckout()
+  enterCard(number)
+  pay()
+  const field = screen.getByRole('textbox', { name: 'Test card number' })
+  expect(field).toHaveFocus()
+  expect(field).toHaveAttribute('aria-invalid', 'true')
+  expect(field).toHaveAccessibleDescription(message)
+  expect(screen.getByRole('alert')).toHaveTextContent(message)
+  expect(submitCheckout).not.toHaveBeenCalled()
+  enterCard()
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 })
 
 it('prevents duplicate payment requests', async () => {
@@ -118,7 +136,7 @@ it('prevents duplicate payment requests', async () => {
 
   const { onSuccess } = renderCheckout(submitCheckout)
 
-  selectCard()
+  enterCard()
 
   const button = screen.getByRole('button', {
     name: 'Pay now',
@@ -151,7 +169,7 @@ it('shows a bank decline and allows another attempt', async () => {
 
   const { onSuccess } = renderCheckout(submitCheckout)
 
-  selectCard('mock_decline')
+  enterCard('4000 0000 0000 0002')
   pay()
 
   expect(
@@ -161,7 +179,7 @@ it('shows a bank decline and allows another attempt', async () => {
   expect(onSuccess).not.toHaveBeenCalled()
   expect(screen.getByText('Desk lamp')).toBeInTheDocument()
 
-  selectCard('mock_approve')
+  enterCard('4242 4242 4242 4242')
   pay()
 
   await waitFor(() => {
@@ -184,7 +202,7 @@ it('shows stock conflicts and available quantities', async () => {
 
   const { onSuccess } = renderCheckout(submitCheckout)
 
-  selectCard()
+  enterCard()
   pay()
 
   const alert = await screen.findByRole('alert')
@@ -204,7 +222,7 @@ it('shows the authentication error', async () => {
 
   const { onSuccess } = renderCheckout(submitCheckout)
 
-  selectCard()
+  enterCard()
   pay()
 
   expect(
@@ -220,7 +238,7 @@ it('returns the order ID after successful payment', async () => {
 
   const { onSuccess } = renderCheckout(submitCheckout)
 
-  selectCard()
+  enterCard()
   pay()
 
   expect(
@@ -247,7 +265,7 @@ it('reuses the attempt key after a network failure', async () => {
 
   const { onSuccess } = renderCheckout(submitCheckout)
 
-  selectCard()
+  enterCard()
   pay()
 
   expect(

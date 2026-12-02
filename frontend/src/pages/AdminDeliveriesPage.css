@@ -1,0 +1,123 @@
+.admin-deliveries {
+  max-width: 1000px;
+  margin: 32px auto;
+  padding: 24px;
+  color: var(--color-text);
+}
+
+.admin-deliveries__eyebrow {
+  color: var(--color-burgundy);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.admin-deliveries h1 {
+  font-family: var(--font-heading);
+  font-size: clamp(2.2rem, 4vw, 3rem);
+  margin-bottom: 12px;
+}
+
+.admin-deliveries__intro {
+  color: var(--color-text-muted);
+  margin-bottom: 28px;
+  max-width: 40rem;
+}
+
+.admin-deliveries__notice,
+.admin-deliveries__error {
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+}
+
+.admin-deliveries__notice {
+  background: #f7eef1;
+  color: var(--color-burgundy);
+}
+
+.admin-deliveries__error {
+  background: #fdebec;
+  color: #8a1f2b;
+}
+
+.admin-deliveries__empty {
+  border: 1px dashed var(--color-border);
+  border-radius: 12px;
+  padding: 28px;
+  color: var(--color-text-muted);
+}
+
+.admin-deliveries__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admin-delivery-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.admin-delivery-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.admin-delivery-card__header h2 {
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+  margin: 0;
+}
+
+.admin-delivery-card__status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: #f4e8ec;
+  color: var(--color-burgundy);
+}
+
+.admin-delivery-card__status[data-status='in-transit'] {
+  background: #eef3f8;
+  color: #25517a;
+}
+
+.admin-delivery-card__status[data-status='delivered'] {
+  background: #edf7ef;
+  color: #245c36;
+}
+
+.admin-delivery-card__meta,
+.admin-delivery-card__items {
+  margin: 0 0 12px;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+}
+
+.admin-delivery-card__items {
+  padding-left: 1.1rem;
+}
+
+.admin-delivery-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.admin-delivery-card__actions .btn[disabled] {
+  cursor: wait;
+}

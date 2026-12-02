@@ -76,3 +76,58 @@ export function parseDeliveryTransition(body) {
     nextStatus: 'delivered',
   };
 }
+
+export async function updateDeliveryStatus(db, orderId, body) {
+  const { expectedStatus, nextStatus } =
+    parseDeliveryTransition(body);
+
+  return db.$transaction(async (tx) => {
+    const result = await tx.order.updateMany({
+      where: {
+        id: orderId,
+        status: expectedStatus,
+      },
+      data: {
+        status: nextStatus,
+      },
+    });
+
+    if (result.count === 0) {
+      const existing = await tx.order.findUnique({
+        where: { id: orderId },
+        select: { id: true },
+      });
+
+      if (!existing) {
+        throw new DeliveryError(
+          404,
+          'ORDER_NOT_FOUND',
+          'Order not found.'
+        );
+      }
+
+      throw new DeliveryError(
+        409,
+        'INVALID_STATUS_TRANSITION',
+        'Order status has changed or transition is not allowed.'
+      );
+    }
+
+    const order = await tx.order.findUnique({
+      where: { id: orderId },
+      select: {
+        id: true,
+        status: true,
+        updatedAt: true,
+      },
+    });
+
+    return {
+      orderId: order.id,
+      status: order.status === 'in_transit'
+        ? 'in-transit'
+        : order.status,
+      updatedAt: order.updatedAt,
+    };
+  });
+}

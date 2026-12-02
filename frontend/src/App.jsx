@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useNavigate, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import Home from './pages/Home'
@@ -7,12 +7,14 @@ import ProductListPage from './pages/ProductListPage.jsx'
 import Placeholder from './pages/Placeholder'
 import CartPage from './pages/CartPage.jsx'
 import CheckoutPage from './pages/CheckoutPage.jsx'
+import InvoicePage from './pages/InvoicePage.jsx'
 import { LoginPage, RegisterPage } from './pages/AuthPage.jsx'
 import { useCart } from './hooks/useCart.js'
 import { getAccount, signOut } from './api/auth.js'
 import { submitCheckout } from './api/checkout.js'
 
 function CheckoutRoute({ account, cart }) {
+  const navigate = useNavigate()
   if (account === undefined) {
     return <p role="status">Checking your session…</p>
   }
@@ -25,9 +27,32 @@ function CheckoutRoute({ account, cart }) {
     <CheckoutPage
       cart={cart}
       submitCheckout={submitCheckout}
-      onSuccess={() => cart.clearCart()}
+      onSuccess={(orderId) => {
+        cart.clearCart()
+        navigate(`/orders/${orderId}/invoice`, { replace: true })
+      }}
     />
   )
+}
+
+function InvoiceRoute({ account }) {
+  const location = useLocation()
+
+  if (account === undefined) {
+    return <p role="status">Checking your session…</p>
+  }
+
+  if (!account) {
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ returnTo: location.pathname }}
+      />
+    )
+  }
+
+  return <InvoicePage key={account.id} />
 }
 
 function App() {
@@ -60,6 +85,7 @@ function App() {
           <Route path="/products" element={<ProductListPage onAddToCart={cart.addItem} cartBusy={cart.busy} cartMessage={cart.message} />} />
           <Route path="/cart" element={<CartPage cart={cart} account={account} />} />
           <Route path="/checkout" element={<CheckoutRoute account={account} cart={cart} />} />
+          <Route path="/orders/:orderId/invoice" element={<InvoiceRoute account={account} />} />
           <Route path="/login" element={<LoginPage onLogin={setAccount} returnTo={cart.count > 0 ? '/cart' : '/products'} />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/about" element={<Placeholder title="About" />} />

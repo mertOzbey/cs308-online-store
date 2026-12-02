@@ -43,6 +43,11 @@ function stubGuestSession(checkoutQueue = []) {
       const next = queue.length > 1 ? queue.shift() : queue[0]
       return { ok: next.status >= 200 && next.status < 300, status: next.status, json: async () => next.body }
     }
+    const { order } = approved.response.body
+    if (url === `/api/orders/${order.orderId}`) return json(order)
+    if (url === `/api/invoices/${order.invoiceNumber}`) {
+      return json({ ...order, customer: fixtures.invoiceCustomer })
+    }
     throw new Error(`Unexpected fetch: ${url} ${options.method || 'GET'}`)
   }))
 }
@@ -92,7 +97,7 @@ it('SCRUM-91: keeps the cart after decline or stock conflict, then clears it on 
   expect(screen.getByRole('link', { name: 'Cart with 1 items' })).toBeInTheDocument()
 
   fireEvent.click(screen.getByRole('button', { name: 'Pay now' }))
-  expect(await screen.findByText('Payment successful!')).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: approved.response.body.order.invoiceNumber })).toBeInTheDocument()
   await waitFor(() => {
     expect(screen.getByRole('link', { name: 'Cart with 0 items' })).toBeInTheDocument()
   })

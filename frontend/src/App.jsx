@@ -1,3 +1,5 @@
+import { FavoritesLayout } from './components/Favorites.jsx'
+import FavoritesPage from './pages/FavoritesPage.jsx'
 import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useNavigate, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
@@ -155,18 +157,21 @@ function App() {
       <main className="app-main">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/products" element={<ProductListPage onAddToCart={cart.addItem} cartBusy={cart.busy} cartMessage={cart.message} />} />
-          <Route
-            path="/products/:productId"
-            element={
-              <ProductDetailPage
-                account={account}
-                onAddToCart={cart.addItem}
-                cartBusy={cart.busy}
-                cartMessage={cart.message}
-              />
-            }
-          />
+          <Route element={<FavoritesLayout key={account?.id ?? 'guest'} account={account} />}>
+            <Route path="/products" element={<ProductListPage onAddToCart={cart.addItem} cartBusy={cart.busy} cartMessage={cart.message} />} />
+            <Route
+              path="/products/:productId"
+              element={
+                <ProductDetailPage
+                  account={account}
+                  onAddToCart={cart.addItem}
+                  cartBusy={cart.busy}
+                  cartMessage={cart.message}
+                />
+              }
+            />
+            <Route path="/favorites" element={<FavoritesPage cart={cart} />} />
+          </Route>
           <Route path="/cart"  element={<CartPage cart={cart} account={account} />} />
           <Route path="/checkout" element={<CheckoutRoute account={account} cart={cart} />} />
           <Route path="/orders" element={<OrdersRoute account={account} />} />

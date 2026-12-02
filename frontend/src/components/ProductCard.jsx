@@ -1,3 +1,4 @@
+import { FavoriteControl } from './Favorites.jsx';
 import { Link } from 'react-router-dom';
 import { formatPrice, getStockStatus } from '../utils/productFormat.js';
 import './ProductCard.css';
@@ -47,6 +48,7 @@ export default function ProductCard({ product, onAddToCart, cartBusy = false, sh
           {stock.canAddToCart ? 'Add to cart' : 'Sold out'}
         </button>
       </div>
+      <FavoriteControl product={product} />
     </article>
   );
 }

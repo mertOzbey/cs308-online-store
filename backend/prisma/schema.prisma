@@ -26,6 +26,7 @@ model User {
   role         UserRole      @default(CUSTOMER)
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
+  favorites    Favorite[]
   sessions     AuthSession[]
   orders       Order[]
   ratings      Rating[]
@@ -70,11 +71,22 @@ model Product {
   createdAt              DateTime @default(now())
   updatedAt              DateTime @updatedAt
 
+  favorites  Favorite[]
   orderItems OrderItem[]
   ratings    Rating[]
   comments   Comment[]
 
   @@index([categoryId])
+}
+
+model Favorite {
+  customerId Int
+  productId  Int
+  customer   User    @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  product    Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([customerId, productId])
+  @@index([productId])
 }
 
 enum OrderStatus {

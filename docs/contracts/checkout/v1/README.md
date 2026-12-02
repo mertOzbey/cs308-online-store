@@ -137,3 +137,27 @@ List and detail omit addresses, payment data and idempotency keys. Invoice
 lookup uses the stable number on Order; there is no independent invoice ID.
 The checkout integration test submits a purchase through the SCRUM-92 HTTP
 route and reads that same order and invoice through the customer's session.
+
+## Test SMTP invoice delivery (SCRUM-96)
+
+After `confirmApprovedOrder` resolves, checkout asks the invoice-email service
+to load the persisted SCRUM-93 document, send its PDF to the purchase-time
+customer email snapshot, and record the result. The JSON response includes
+`invoiceEmail.status` (`sent`, `failed`, or `disabled`), the stable
+`invoiceNumber`, message ID and attempt count when delivery is configured. SMTP
+failure does not change the approved payment, order, inventory, sales count or
+history response.
+
+`InvoiceEmailDelivery.orderId` is the one-to-one retry key. Replaying an approved
+checkout after a failed SMTP attempt calls only the mail service; the existing
+bank/order idempotency path returns the same order and invoice. A successful
+delivery is terminal. Customers can also retry their own invoice explicitly at
+`POST /api/invoices/:invoiceNumber/email`; ownership is enforced by the session
+in exactly the same way as screen and PDF invoice reads.
+
+The upstream schema did not include an email/outbox record. The added delivery
+row stores status, stable synthetic message ID, attempt timestamps/count and a
+fixed error code. It does not store card fields, CVV, raw SMTP errors or another
+copy of the invoice/customer data. SMTP configuration accepts only the local
+Mailpit test hosts documented in `backend/.env.example` and never enables a
+public relay.

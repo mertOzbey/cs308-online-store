@@ -22,7 +22,9 @@ Production must set NODE_ENV=production and an HTTPS APP_ORIGIN; cookies then
 always use Secure. SESSION_TTL_SECONDS defaults to 28800 (8 hours), and
 SESSION_COOKIE_NAME defaults to sulina_session. See .env.example.
 The normal development frontend proxy preserves the same-origin /api setup.
-There are no required JWT, Redis, third-party auth or email services.
+There are no required JWT, Redis or third-party auth services. SCRUM-96 adds an
+optional local Mailpit SMTP service for invoice-email demos; checkout remains
+available when it is disabled or unreachable.
 
 The backend suite includes real PostgreSQL schema/uniqueness/session/HTTP
 integration tests. TEST_DATABASE_URL must identify an isolated *_test database.
@@ -251,6 +253,52 @@ Contract notes recorded while integrating with SCRUM-94 and SCRUM-97:
 
 `test/moderationRoutes.test.js` runs against PostgreSQL with real sessions, comments
 created through the SCRUM-97 endpoint and every role.
+
+## Invoice email demo (SCRUM-96)
+
+Invoice mail is a post-checkout side effect. The order, item snapshots, stock
+decrement and sales-count increment commit first. The backend then renders the
+SCRUM-93 PDF from that persisted order and sends it to the purchase-time
+`Order.customerEmail`. An SMTP failure records a failed delivery but does not
+delete or roll back the order. Retrying the same checkout key or calling
+`POST /api/invoices/:invoiceNumber/email` uses the same order and stable invoice
+number; a successful delivery is not sent twice.
+
+The demo accepts only `SMTP_MODE=test` with `127.0.0.1`, `localhost`, `::1` or
+the Compose service name `mailpit`. This guard prevents accidentally pointing
+the coursework build at a public SMTP server. Mailpit captures every recipient
+locally, so the stored customer address is never delivered to a real mailbox.
+
+Copy `.env.example` to `.env`, then start PostgreSQL and Mailpit:
+
+```sh
+docker compose up -d --wait db mailpit
+npm run db:deploy
+npm start
+```
+
+Open `http://localhost:8025` to inspect the demo mailbox. Complete an approved
+checkout, open its message and download the attached `INV-....pdf`. The PDF
+invoice number and total must equal the checkout/order-history values. To demo a
+failure, stop Mailpit before checkout (`docker compose stop mailpit`): the order
+remains under `GET /api/orders`. Start Mailpit and repeat the same idempotent
+checkout request or use the authenticated retry endpoint; stock and order count
+do not change.
+
+Environment variables:
+
+| Variable | Demo value | Purpose |
+| --- | --- | --- |
+| `SMTP_MODE` | `test` | Mandatory safety mode; no production SMTP is accepted. |
+| `SMTP_HOST` | `127.0.0.1` | Local Mailpit SMTP host (`mailpit` inside Compose). |
+| `SMTP_PORT` | `1025` | Mailpit SMTP port. |
+| `SMTP_FROM` | `Sulina Demo <no-reply@sulina.test>` | Sender shown in the captured message. |
+
+The dependency schema had no email/outbox model. SCRUM-96 adds the one-to-one
+`InvoiceEmailDelivery` record keyed by `Order.id`, with a stable message ID,
+attempt count and sent/failed status. It deliberately stores neither card data
+nor raw SMTP errors. The existing `Order.invoiceNumber`, customer snapshot and
+invoice API remain the source of truth; no second invoice record is introduced.
 
 ## Tests
 

@@ -17,15 +17,15 @@ enum UserRole {
 }
 
 model User {
-  id           Int      @id @default(autoincrement())
-  name         String   @db.VarChar(200)
-  taxId        String   @db.VarChar(100)
-  email        String   @unique @db.VarChar(254)
-  homeAddress  String   @db.VarChar(1000)
-  passwordHash String   @db.VarChar(512)
-  role         UserRole @default(CUSTOMER)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id           Int           @id @default(autoincrement())
+  name         String        @db.VarChar(200)
+  taxId        String        @db.VarChar(100)
+  email        String        @unique @db.VarChar(254)
+  homeAddress  String        @db.VarChar(1000)
+  passwordHash String        @db.VarChar(512)
+  role         UserRole      @default(CUSTOMER)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
   sessions     AuthSession[]
   orders       Order[]
   ratings      Rating[]
@@ -84,23 +84,43 @@ enum OrderStatus {
 }
 
 model Order {
-  id              Int         @id @default(autoincrement())
+  id              Int                   @id @default(autoincrement())
   customerId      Int
-  customer        User        @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  idempotencyKey  String      @db.Uuid
-  invoiceNumber   String      @unique
-  customerName    String      @db.VarChar(200)
-  customerEmail   String      @db.VarChar(254)
-  deliveryAddress String      @db.VarChar(1000)
-  purchasedAt     DateTime    @default(now()) @db.Timestamptz(3)
-  updatedAt       DateTime    @updatedAt @db.Timestamptz(3)
-  status          OrderStatus @default(processing)
-  currency        String      @default("TRY") @db.VarChar(3)
-  total           Decimal     @db.Decimal(24, 2)
+  customer        User                  @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  idempotencyKey  String                @db.Uuid
+  invoiceNumber   String                @unique
+  customerName    String                @db.VarChar(200)
+  customerEmail   String                @db.VarChar(254)
+  deliveryAddress String                @db.VarChar(1000)
+  purchasedAt     DateTime              @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime              @updatedAt @db.Timestamptz(3)
+  status          OrderStatus           @default(processing)
+  currency        String                @default("TRY") @db.VarChar(3)
+  total           Decimal               @db.Decimal(24, 2)
   items           OrderItem[]
+  invoiceEmail    InvoiceEmailDelivery?
 
   @@unique([customerId, idempotencyKey])
   @@index([customerId, purchasedAt(sort: Desc), id(sort: Desc)])
+}
+
+enum InvoiceEmailStatus {
+  pending
+  sent
+  failed
+}
+
+model InvoiceEmailDelivery {
+  orderId       Int                @id
+  order         Order              @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status        InvoiceEmailStatus @default(pending)
+  messageId     String             @unique @db.VarChar(254)
+  attemptCount  Int                @default(0)
+  lastAttemptAt DateTime?          @db.Timestamptz(3)
+  sentAt        DateTime?          @db.Timestamptz(3)
+  lastError     String?            @db.VarChar(100)
+  createdAt     DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime           @updatedAt @db.Timestamptz(3)
 }
 
 model OrderItem {

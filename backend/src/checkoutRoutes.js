@@ -68,6 +68,7 @@ function knownFailure(error) {
 
 export function createCheckoutRouter(prisma, authConfig, {
   bank = createMockBankAdapter(),
+  invoiceEmail = { enabled: false, deliver: async () => ({ status: 'disabled' }) },
 } = {}) {
   const router = Router();
   const auth = createAuthentication(
@@ -82,6 +83,17 @@ export function createCheckoutRouter(prisma, authConfig, {
     return payments;
   }
 
+  async function deliverInvoice(order) {
+    try {
+      return await invoiceEmail.deliver({ customerId: order.customerId, orderId: order.id });
+    } catch {
+      // Never include the recipient or SMTP error in logs. A persisted order is
+      // still a successful checkout even if this post-commit side effect fails.
+      console.error(`Invoice mail failed for order ${order.id}.`);
+      return { status: 'failed', invoiceNumber: order.invoiceNumber };
+    }
+  }
+
   async function complete(customerId, checkout) {
     try {
       const authorization = await paymentService().authorize(customerId, checkout);
@@ -90,14 +102,17 @@ export function createCheckoutRouter(prisma, authConfig, {
         idempotencyKey: checkout.idempotencyKey,
         ...authorization,
       });
+      const invoiceEmailResult = await deliverInvoice(order);
       return {
         status: 201,
+        order,
         body: {
           payment: {
             status: authorization.payment.status,
             reference: authorization.payment.reference,
           },
           order: serializeOrder(order),
+          invoiceEmail: invoiceEmailResult,
         },
       };
     } catch (error) {
@@ -120,6 +135,7 @@ export function createCheckoutRouter(prisma, authConfig, {
     const scope = `${req.user.id}:${checkout.idempotencyKey}`;
     const fingerprint = requestFingerprint(checkout);
     let attempt = attempts.get(scope);
+    const replaying = Boolean(attempt);
     if (attempt && attempt.fingerprint !== fingerprint) {
       return res.status(409).json({
         code: 'IDEMPOTENCY_KEY_REUSED',
@@ -138,6 +154,13 @@ export function createCheckoutRouter(prisma, authConfig, {
 
     try {
       const result = await attempt.result;
+      if (replaying && result.status === 201 && result.body.invoiceEmail.status === 'failed') {
+        attempt.emailRetry ??= deliverInvoice(result.order).finally(() => {
+          delete attempt.emailRetry;
+        });
+        const invoiceEmailResult = await attempt.emailRetry;
+        result.body = { ...result.body, invoiceEmail: invoiceEmailResult };
+      }
       return res.status(result.status).json(result.body);
     } catch {
       console.error('Checkout could not be completed.');

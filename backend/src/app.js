@@ -4,6 +4,7 @@ import { ProductQueryError, parseProductQuery } from './productQuery.js';
 import { readAuthConfig } from './authConfig.js';
 import { createAuthRouter } from './authRoutes.js';
 import { createCheckoutRouter } from './checkoutRoutes.js';
+import { createModerationRouter } from './moderationRoutes.js';
 import { createOrderHistoryRouter } from './orderHistoryRoutes.js';
 import { createReviewRouter } from './reviewRoutes.js';
 
@@ -12,6 +13,7 @@ export function createApp(prisma, { authConfig = readAuthConfig() } = {}) {
   app.use(express.json({ limit: '16kb' }));
   app.use('/api/auth', createAuthRouter(prisma, authConfig));
   app.use('/api/checkout', createCheckoutRouter(prisma, authConfig));
+  app.use('/api/moderation', createModerationRouter(prisma, authConfig));
   app.use('/api', createReviewRouter(prisma, authConfig));
   app.use('/api', createOrderHistoryRouter(prisma, authConfig));
 

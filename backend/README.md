@@ -215,6 +215,43 @@ Contract notes recorded while integrating with SCRUM-94 and the existing API:
 `test/reviewRoutes.test.js` runs against PostgreSQL through real registration,
 login, an approved checkout order and delivery status changes.
 
+## Comment moderation API (SCRUM-101)
+
+Implemented in `src/moderationRoutes.js` and mounted at `/api/moderation`. Every route
+runs `requireAuth` and then `requireRoles('PRODUCT_MANAGER')` on the server, so
+customers, sales managers and support agents get 403 and anonymous requests get 401.
+Responses are sent with `Cache-Control: no-store`.
+
+| Method and path | Result |
+| --- | --- |
+| `GET /api/moderation/comments` | Pending comments, oldest first: `[{ id, text, status, createdAt, product: { id, name, model } }]` |
+| `POST /api/moderation/comments/:commentId/approve` | 200 with the comment, now `approved` |
+| `POST /api/moderation/comments/:commentId/reject` | 200 with the comment, now `rejected` |
+
+A decision is stored in `Comment.status` and is final: only a `pending` comment can be
+decided, so a second decision answers 409 (`Comment is already approved.`). The update
+is conditional on `status = 'pending'`, so two managers deciding at once produce one
+decision. Unknown or malformed ids answer 404. POST requests need a trusted `Origin`,
+like the other cookie-authenticated writes.
+
+The manager queue and the public list are separate queries: the queue reads
+`status = 'pending'` here, and `GET /api/products/:productId/comments` (SCRUM-97)
+reads `status = 'approved'`. Moderation only changes `Comment.status`, so ratings and
+`ratingSummary` stay the same.
+
+Contract notes recorded while integrating with SCRUM-94 and SCRUM-97:
+
+- `Comment` has no moderator or decision-time columns. The decision is persisted as
+  the status, and `updatedAt` records when it changed. Who decided is not stored;
+  adding it would need a migration (for example `moderatedById`, `moderatedAt`).
+- There is no API that creates staff accounts: registration always creates customers.
+  Product managers are assigned the role in the database, as the tests do.
+- The queue shows product id, name and model with the comment text. It does not
+  include customer data, which the card does not ask for.
+
+`test/moderationRoutes.test.js` runs against PostgreSQL with real sessions, comments
+created through the SCRUM-97 endpoint and every role.
+
 ## Tests
 
 `npm test` requires `TEST_DATABASE_URL` pointing at a dedicated database whose

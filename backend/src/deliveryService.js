@@ -32,3 +32,47 @@ export async function listDeliveries(db) {
       : status,
   }));
 }
+
+export class DeliveryError extends Error {
+  constructor(status, code, message) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+export function parseDeliveryTransition(body) {
+  if (
+    !body ||
+    typeof body !== 'object' ||
+    Array.isArray(body) ||
+    Object.keys(body).length !== 1 ||
+    !['processing', 'in-transit', 'delivered'].includes(body.status)
+  ) {
+    throw new DeliveryError(
+      400,
+      'INVALID_DELIVERY_STATUS',
+      'Invalid delivery status.'
+    );
+  }
+
+  if (body.status === 'processing') {
+    throw new DeliveryError(
+      409,
+      'INVALID_STATUS_TRANSITION',
+      'Orders cannot return to processing.'
+    );
+  }
+
+  if (body.status === 'in-transit') {
+    return {
+      expectedStatus: 'processing',
+      nextStatus: 'in_transit',
+    };
+  }
+
+  return {
+    expectedStatus: 'in_transit',
+    nextStatus: 'delivered',
+  };
+}

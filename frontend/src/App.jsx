@@ -4,6 +4,7 @@ import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import Home from './pages/Home'
 import ProductListPage from './pages/ProductListPage.jsx'
+import ProductDetailPage from './pages/ProductDetailPage.jsx'
 import Placeholder from './pages/Placeholder'
 import CartPage from './pages/CartPage.jsx'
 import CheckoutPage from './pages/CheckoutPage.jsx'
@@ -133,7 +134,18 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/products" element={<ProductListPage onAddToCart={cart.addItem} cartBusy={cart.busy} cartMessage={cart.message} />} />
-          <Route path="/cart" element={<CartPage cart={cart} account={account} />} />
+          <Route
+            path="/products/:productId"
+            element={
+              <ProductDetailPage
+                account={account}
+                onAddToCart={cart.addItem}
+                cartBusy={cart.busy}
+                cartMessage={cart.message}
+              />
+            }
+          />
+          <Route path="/cart"  element={<CartPage cart={cart} account={account} />} />
           <Route path="/checkout" element={<CheckoutRoute account={account} cart={cart} />} />
           <Route path="/orders/:orderId/invoice" element={<InvoiceRoute account={account} />} />
           <Route

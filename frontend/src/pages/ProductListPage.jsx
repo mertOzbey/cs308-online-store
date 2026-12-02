@@ -164,7 +164,7 @@ export default function ProductListPage({ onAddToCart, cartBusy = false, cartMes
       {status === 'success' && products.length > 0 && (
         <div className="product-grid" aria-busy={refreshing}>
           {products.map((product) => (
-            <ProductCard key={product.id} product={product} onAddToCart={onAddToCart} cartBusy={cartBusy} />
+            <ProductCard showDetailLink key={product.id} product={product} onAddToCart={onAddToCart} cartBusy={cartBusy} />
           ))}
         </div>
       )}

@@ -1,9 +1,10 @@
+import { Link } from 'react-router-dom';
 import { formatPrice, getStockStatus } from '../utils/productFormat.js';
 import './ProductCard.css';
 
 // One product tile in the listing grid. Field names match the Prisma Product
 // model returned by GET /api/products (category is included by the backend).
-export default function ProductCard({ product, onAddToCart, cartBusy = false }) {
+export default function ProductCard({ product, onAddToCart, cartBusy = false, showDetailLink = false }) {
   const stock = getStockStatus(product.stockQuantity);
 
   return (
@@ -16,7 +17,16 @@ export default function ProductCard({ product, onAddToCart, cartBusy = false }) 
         {product.category && (
           <span className="product-card__category">{product.category.name}</span>
         )}
-        <h3 className="product-card__name">{product.name}</h3>
+        <h3 className="product-card__name">
+          {showDetailLink ? (
+            <Link
+              to={`/products/${product.id}`}
+              className="product-detail-link"
+            >
+              {product.name}
+            </Link>
+          ) : product.name}
+        </h3>
         <p className="product-card__model">{product.model}</p>
         <p className="product-card__description">{product.description}</p>
       </div>

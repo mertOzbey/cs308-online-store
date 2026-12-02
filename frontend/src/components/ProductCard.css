@@ -118,3 +118,18 @@
   color: var(--color-text-muted);
   cursor: not-allowed;
 }
+
+.product-detail-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.product-detail-link:hover {
+  color: #81203e;
+  text-decoration: underline;
+}
+
+.product-detail-link:focus-visible {
+  outline: 2px solid #81203e;
+  outline-offset: 4px;
+}

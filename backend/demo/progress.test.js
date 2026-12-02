@@ -1,0 +1,157 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { test } from 'node:test';
+import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { useTestDatabase } from '../test/helpers/testDatabase.js';
+import { startDemo, seedDemo, password } from './helpers/demoStore.js';
+
+const { db } = useTestDatabase();
+
+async function signIn(page, email) {
+  await page.getByLabel('Email address').fill(email);
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+}
+
+async function verifyPdf(attachment, invoice, productName) {
+  assert.equal(attachment.contentType, 'application/pdf');
+  assert.equal(attachment.filename, invoice.invoiceNumber + '.pdf');
+  const reader = getDocument({ data: new Uint8Array(attachment.content) });
+  try {
+    const pdf = await reader.promise;
+    const page = await pdf.getPage(1);
+    const text = (await page.getTextContent()).items.map(item => item.str).join(' ');
+    for (const value of [invoice.invoiceNumber, productName, invoice.total + ' TRY']) {
+      assert.ok(text.includes(value), 'Missing invoice PDF value: ' + value);
+    }
+  } finally {
+    await reader.destroy();
+  }
+}
+
+test('SCRUM-105 merged store, isolated mailbox and last-unit race', async t => {
+  const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+  const run = { revision, step: 'environment setup', orderId: null, raceOrderId: null };
+  try {
+    const { origin, browser, inbox } = await startDemo(t, db);
+    const { buyer, rival, manager, lamp, last } = await seedDemo(db);
+    const shop = await browser.newPage({ baseURL: origin });
+    const admin = await browser.newPage({ baseURL: origin });
+    shop.setDefaultTimeout(10000);
+    admin.setDefaultTimeout(10000);
+    run.step = 'guest cart and login';
+    await shop.goto('/products/' + lamp.id);
+    await shop.getByRole('button', { name: 'Add to cart' }).click();
+    await shop.getByRole('link', { name: 'Cart with 1 items' }).click();
+    await shop.reload();
+    await shop.getByRole('heading', { name: lamp.name }).waitFor();
+    await shop.getByRole('link', { name: 'Sign in to checkout' }).click();
+    await signIn(shop, buyer.email);
+    await shop.getByRole('heading', { name: 'Checkout', exact: true }).waitFor();
+    await shop.getByText(lamp.name, { exact: true }).waitFor();
+
+    async function pay(token) {
+      await shop.getByLabel('Test card').selectOption(token);
+      const [response] = await Promise.all([
+        shop.waitForResponse(r => r.url() === origin + '/api/checkout'),
+        shop.getByRole('button', { name: 'Pay now' }).click(),
+      ]);
+      return { status: response.status(), body: await response.json() };
+    }
+    run.step = 'declined payment';
+    const decline = await pay('mock_decline');
+    assert.equal(decline.status, 402);
+    assert.equal(decline.body.code, 'PAYMENT_DECLINED');
+    assert.equal(await db.order.count(), 0);
+    assert.equal(inbox.length, 0);
+    assert.equal((await db.product.findUniqueOrThrow({ where: { id: lamp.id } })).stockQuantity, 5);
+    await shop.getByRole('link', { name: 'Cart with 1 items' }).waitFor();
+
+    run.step = 'approved payment and invoice';
+    const approved = await pay('mock_approve');
+    run.orderId = approved.body.order?.orderId ?? null;
+    assert.equal(approved.status, 201);
+    const order = approved.body.order;
+    assert.equal(order.customerId, buyer.id);
+    assert.equal(order.items[0].productId, lamp.id);
+    assert.equal(order.total, '12.50');
+    await shop.getByRole('heading', { name: order.invoiceNumber }).waitFor();
+    await shop.getByRole('link', { name: 'Cart with 0 items' }).waitFor();
+    const storedProduct = await db.product.findUniqueOrThrow({ where: { id: lamp.id } });
+    assert.equal(storedProduct.stockQuantity, 4);
+    assert.equal(storedProduct.salesCount, 1);
+    run.step = 'SMTP mailbox and attached PDF';
+    assert.equal(inbox.length, 1);
+    const [mail] = inbox;
+    assert.equal(mail.to.value[0].address, buyer.email);
+    assert.equal(mail.attachments.length, 1);
+    await verifyPdf(mail.attachments[0], order, lamp.name);
+
+    async function checkHistory(status) {
+      const response = await shop.request.get('/api/orders');
+      assert.equal(response.status(), 200);
+      const history = await response.json();
+      assert.equal(history.length, 1);
+      assert.equal(history[0].orderId, run.orderId);
+      assert.equal(history[0].status, status);
+    }
+    run.step = 'delivery and review eligibility';
+    await checkHistory('processing');
+    await shop.goto('/products/' + lamp.id);
+    await shop.getByText('You can review only products delivered to you.').waitFor();
+    await admin.goto('/admin/deliveries');
+    await signIn(admin, manager.email);
+    const delivery = admin.getByTestId('delivery-' + run.orderId);
+    await delivery.getByRole('button', { name: 'Mark in transit' }).click();
+    await delivery.getByText('In transit', { exact: true }).waitFor();
+    await checkHistory('in-transit');
+    await delivery.getByRole('button', { name: 'Mark delivered' }).click();
+    await delivery.getByText('Delivered', { exact: true }).waitFor();
+    await checkHistory('delivered');
+
+    run.step = 'immediate rating and moderated publication';
+    const comment = 'Verified purchase for demo order ' + run.orderId;
+    await shop.reload();
+    await shop.getByRole('button', { name: 'Rate 4 stars' }).click();
+    await shop.getByLabel('Your comment').fill(comment);
+    await shop.getByRole('button', { name: 'Submit review' }).click();
+    await shop.getByText('Your comment is awaiting moderation.').waitFor();
+    await shop.getByText('4.00 / 5').waitFor();
+    const publicComments = '/api/products/' + lamp.id + '/comments';
+    const pending = await shop.request.get(publicComments);
+    assert.equal(pending.status(), 200);
+    assert.deepEqual(await pending.json(), []);
+    await admin.goto('/admin/moderation');
+    const entry = admin.getByRole('listitem').filter({ hasText: comment });
+    await entry.getByRole('button', { name: 'Approve' }).click();
+    await admin.getByText('Comment approved successfully.').waitFor();
+    await shop.reload();
+    await shop.getByText(comment, { exact: true }).waitFor();
+    await shop.getByText('4.00 / 5').waitFor();
+
+    run.step = 'concurrent last-unit checkouts';
+    const second = await browser.newContext({ baseURL: origin });
+    const login = await second.request.post('/api/auth/login', { headers: { Origin: origin },
+      data: { email: rival.email, password } });
+    assert.equal(login.status(), 200);
+    const results = await Promise.all([shop.request, second.request].map(async request => {
+      const response = await request.post('/api/checkout', { headers: { Origin: origin }, data: {
+        idempotencyKey: randomUUID(), paymentToken: 'mock_approve', items: [{ productId: last.id, quantity: 1 }],
+      } });
+      return { status: response.status(), body: await response.json() };
+    }));
+    const winner = results.find(r => r.status === 201);
+    run.raceOrderId = winner?.body.order?.orderId ?? null;
+    assert.deepEqual(results.map(r => r.status).sort(), [201, 409]);
+    assert.equal(results.find(r => r.status === 409).body.code, 'STOCK_CONFLICT');
+    assert.equal(await db.order.count({ where: { items: { some: { productId: last.id } } } }), 1);
+    const remaining = await db.product.findUniqueOrThrow({ where: { id: last.id } });
+    assert.equal(remaining.stockQuantity, 0);
+    assert.equal(remaining.salesCount, 1);
+    assert.equal(inbox.length, 2);
+    t.diagnostic(JSON.stringify({ ...run, result: 'PASS' }));
+  } catch (cause) {
+    throw new Error(JSON.stringify({ ...run, result: 'FAIL' }), { cause });
+  }
+});

@@ -22,6 +22,20 @@ function Navbar({ cartItemCount = 0, account, onSignOut }) {
     }
   }
 
+  if (account?.role === 'PRODUCT_MANAGER') {
+    return <nav className="border-bottom bg-body-tertiary" aria-label="Store management">
+      <div className="container d-flex flex-wrap gap-3 align-items-center py-3">
+        <Link className="navbar-brand fw-semibold" to="/admin">Sulina Management</Link>
+        <NavLink to="/admin" end>Inventory</NavLink>
+        <NavLink to="/admin/deliveries">Deliveries</NavLink>
+        <NavLink to="/admin/moderation">Comment moderation</NavLink>
+        <span className="ms-auto small">{account.name}</span>
+        <button className="btn btn-sm btn-outline-primary" onClick={handleSignOut} disabled={signingOut}>Sign out</button>
+        {signOutError && <p role="alert">{signOutError}</p>}
+      </div>
+    </nav>
+  }
+
   return (
     <nav
       className="navbar navbar-expand-lg sticky-top"
@@ -111,34 +125,6 @@ function Navbar({ cartItemCount = 0, account, onSignOut }) {
                   onClick={closeMenu}
                 >
                   Orders
-                </NavLink>
-              </li>
-            )}
-            {account?.role === 'PRODUCT_MANAGER' && (
-              <li className="nav-item">
-                <NavLink
-                  to="/admin/deliveries"
-                  className={({ isActive }) =>
-                    `nav-link px-3 ${isActive ? 'fw-semibold' : ''}`
-                  }
-                  style={{ color: 'var(--color-navbar-link)' }}
-                  onClick={closeMenu}
-                >
-                  Deliveries
-                </NavLink>
-              </li>
-            )}
-            {account?.role === 'PRODUCT_MANAGER' && (
-              <li className="nav-item">
-                <NavLink
-                  to="/admin/moderation"
-                  className={({ isActive }) =>
-                    `nav-link px-3 ${isActive ? 'fw-semibold' : ''}`
-                  }
-                  style={{ color: 'var(--color-navbar-link)' }}
-                  onClick={closeMenu}
-                >
-                  Comment moderation
                 </NavLink>
               </li>
             )}

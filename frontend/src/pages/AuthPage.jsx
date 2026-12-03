@@ -75,7 +75,7 @@ function AuthPage({ mode, onLogin, returnTo }) {
       } else {
         const user = await signIn(credentials)
         onLogin(user)
-        navigate(returnTo, { replace: true })
+        navigate(user.role === 'PRODUCT_MANAGER' && !returnTo.startsWith('/admin/') ? '/admin' : returnTo, { replace: true })
       }
     } catch (error) {
       setMessage(error.message)

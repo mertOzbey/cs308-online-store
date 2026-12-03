@@ -1,6 +1,9 @@
 const deliverySelect = {
   id: true,
   customerName: true,
+  customerId: true,
+  total: true,
+  currency: true,
   deliveryAddress: true,
   purchasedAt: true,
   updatedAt: true,
@@ -11,6 +14,7 @@ const deliverySelect = {
       productId: true,
       name: true,
       quantity: true,
+      lineTotal: true,
     },
   },
 };

@@ -127,7 +127,7 @@ export default function AdminDeliveriesPage() {
                 </div>
 
                 <p className="admin-delivery-card__meta">
-                  <strong>{delivery.customerName}</strong>
+                  <strong>{delivery.customerName}</strong> · Customer #{delivery.customerId}
                   <br />
                   {delivery.deliveryAddress}
                   <br />
@@ -137,10 +137,12 @@ export default function AdminDeliveriesPage() {
                 <ul className="admin-delivery-card__items">
                   {delivery.items.map((item) => (
                     <li key={`${delivery.orderId}-${item.productId}`}>
-                      {item.name} × {item.quantity}
+                      #{item.productId} · {item.name} × {item.quantity} · {item.lineTotal} {delivery.currency}
                     </li>
                   ))}
                 </ul>
+
+                <p>Total: {delivery.total} {delivery.currency} · <a href={`/api/admin/catalog/invoices/${delivery.orderId}`} target="_blank" rel="noreferrer">View invoice PDF</a></p>
 
                 {actionLabel && (
                   <div className="admin-delivery-card__actions">

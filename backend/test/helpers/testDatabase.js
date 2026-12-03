@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { createDatabaseClient, prisma } from '../../src/db.js';
 
 // Every test file owns a new schema in an explicitly dedicated test database.
-export function useTestDatabase({ legacyCatalog = false } = {}) {
+export function useTestDatabase({ legacyCatalog = false, afterMigrate } = {}) {
   assert.ok(process.env.TEST_DATABASE_URL, 'TEST_DATABASE_URL is required.');
   const base = new URL(process.env.TEST_DATABASE_URL);
   assert.match(base.pathname, /_test$/, 'Use a dedicated *_test database.');
@@ -54,6 +54,7 @@ export function useTestDatabase({ legacyCatalog = false } = {}) {
       cli(['migrate', 'resolve', '--applied', initial]);
     }
     migrate();
+    await afterMigrate?.();
   });
   after(async () => {
     await db.$disconnect();

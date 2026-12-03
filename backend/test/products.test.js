@@ -39,7 +39,7 @@ test('GET /api/products?q= passes a case-insensitive keyword filter to the datab
 
 test('GET /api/products?category= filters by category id', async () => {
   await get('/api/products?category=2');
-  assert.deepEqual(calls[0].where, { categoryId: 2 });
+  assert.deepEqual(calls[0].where, { listingState: 'listed', categoryId: 2 });
 });
 
 test('keyword and category can be combined', async () => {

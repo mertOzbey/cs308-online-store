@@ -20,7 +20,7 @@ test('payment service takes the amount from current catalog prices and uses the 
   assert.equal(result.quote.currency, 'TRY');
   assert.equal(result.payment.status, 'approved');
   assert.deepEqual(catalogQuery, {
-    where: { id: { in: [101, 202] } },
+    where: { listingState: 'listed', id: { in: [101, 202] } },
     select: { id: true, price: true },
   });
 });

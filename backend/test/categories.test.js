@@ -27,7 +27,7 @@ test('GET /api/categories returns id and name sorted by name', async () => {
   const response = await fetch(`${baseUrl}/api/categories`);
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), categories);
-  assert.deepEqual(lastArgs, { select: { id: true, name: true }, orderBy: { name: 'asc' } });
+  assert.deepEqual(lastArgs, { where: { removed: false }, select: { id: true, name: true }, orderBy: { name: 'asc' } });
 });
 
 test('GET /api/categories hides database errors behind a 500', async () => {

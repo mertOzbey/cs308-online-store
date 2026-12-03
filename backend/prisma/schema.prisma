@@ -49,6 +49,7 @@ model Category {
   id          Int       @id @default(autoincrement())
   name        String    @unique
   description String?
+  removed     Boolean   @default(false)
   products    Product[]
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
@@ -62,6 +63,7 @@ model Product {
   description            String
   stockQuantity          Int      @default(0)
   /// Units sold so far; GET /api/products?sort=popularity orders by this (SCRUM-81).
+  listingState           String   @default("listed")
   salesCount             Int      @default(0)
   price                  Decimal  @db.Decimal(12, 2)
   warrantyStatus         String

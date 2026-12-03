@@ -12,6 +12,7 @@ import CartPage from './pages/CartPage.jsx'
 import CheckoutPage from './pages/CheckoutPage.jsx'
 import InvoicePage from './pages/InvoicePage.jsx'
 import OrdersPage from './pages/OrdersPage.jsx'
+import AdminCatalogPage from './pages/AdminCatalogPage.jsx'
 import AdminDeliveriesPage from './pages/AdminDeliveriesPage.jsx'
 import AdminModerationPage from './pages/AdminModerationPage.jsx'
 import { LoginPage, RegisterPage } from './pages/AuthPage.jsx'
@@ -19,7 +20,7 @@ import { useCart } from './hooks/useCart.js'
 import { getAccount, signOut } from './api/auth.js'
 import { submitCheckout } from './api/checkout.js'
 
-function AdminDeliveriesRoute({ account }) {
+function ProductManagerRoute({ account, children }) {
   const location = useLocation()
 
   if (account === undefined) {
@@ -40,31 +41,7 @@ function AdminDeliveriesRoute({ account }) {
     return <Navigate to="/" replace />
   }
 
-  return <AdminDeliveriesPage />
-}
-
-function AdminModerationRoute({ account }) {
-  const location = useLocation()
-
-  if (account === undefined) {
-    return <p role="status">Checking your session…</p>
-  }
-
-  if (!account) {
-    return (
-      <Navigate
-        to="/login"
-        replace
-        state={{ returnTo: location.pathname }}
-      />
-    )
-  }
-
-  if (account.role !== 'PRODUCT_MANAGER') {
-    return <Navigate to="/" replace />
-  }
-
-  return <AdminModerationPage key={account.id} />
+  return children
 }
 
 function CheckoutRoute({ account, cart }) {
@@ -172,17 +149,18 @@ function App() {
             />
             <Route path="/favorites" element={<FavoritesPage cart={cart} />} />
           </Route>
+          <Route path="/admin" element={<ProductManagerRoute account={account}><AdminCatalogPage /></ProductManagerRoute>} />
           <Route path="/cart"  element={<CartPage cart={cart} account={account} />} />
           <Route path="/checkout" element={<CheckoutRoute account={account} cart={cart} />} />
           <Route path="/orders" element={<OrdersRoute account={account} />} />
           <Route path="/orders/:orderId/invoice" element={<InvoiceRoute account={account} />} />
           <Route
             path="/admin/deliveries"
-            element={<AdminDeliveriesRoute account={account} />}
+            element={<ProductManagerRoute account={account}><AdminDeliveriesPage /></ProductManagerRoute>}
           />
           <Route
             path="/admin/moderation"
-            element={<AdminModerationRoute account={account} />}
+            element={<ProductManagerRoute account={account}><AdminModerationPage key={account?.id} /></ProductManagerRoute>}
           />
           <Route path="/login" element={<LoginPage onLogin={setAccount} returnTo={cart.count > 0 ? '/cart' : '/products'} />} />
           <Route path="/register" element={<RegisterPage />} />

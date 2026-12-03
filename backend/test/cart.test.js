@@ -51,7 +51,7 @@ test('HTTP stock check reads current stock and ignores client-supplied stock val
   const body = { items: [{ productId: 1, quantity: 2, stockQuantity: 999 }, { productId: 2, quantity: 1 }, { productId: 3, quantity: 1 }] };
   const response = await post(body);
   assert.equal(response.status, 200);
-  assert.deepEqual(lastQuery, { where: { id: { in: [1, 2, 3] } }, select: { id: true, stockQuantity: true } });
+  assert.deepEqual(lastQuery, { where: { listingState: 'listed', id: { in: [1, 2, 3] } }, select: { id: true, stockQuantity: true } });
   assert.deepEqual(await response.json(), { valid: false, items: [
     { productId: 1, requestedQuantity: 2, availableQuantity: 2, reason: null },
     { productId: 2, requestedQuantity: 1, availableQuantity: 0, reason: 'OUT_OF_STOCK' },
@@ -85,5 +85,5 @@ test('existing product API keeps its catalog contract', async () => {
   catalog = [{ id: 1, name: 'Product', category: { id: 1, name: 'Category' } }];
   const response = await fetch(`${baseUrl}/api/products`);
   assert.deepEqual(await response.json(), catalog);
-  assert.deepEqual(lastQuery, { include: { category: true }, orderBy: { id: 'asc' } });
+  assert.deepEqual(lastQuery, { where: { listingState: 'listed' }, include: { category: true }, orderBy: { id: 'asc' } });
 });

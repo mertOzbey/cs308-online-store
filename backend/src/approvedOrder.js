@@ -67,7 +67,7 @@ export async function confirmApprovedOrder(db, { customerId, idempotencyKey, pay
     for (const line of lines) {
       const { productId, quantity } = line;
       const [product] = quantity > 2147483647 ? [] : await tx.product.updateManyAndReturn({
-        where: { id: productId, stockQuantity: { gte: quantity } },
+        where: { id: productId, listingState: 'listed', stockQuantity: { gte: quantity } },
         data: { stockQuantity: { decrement: quantity }, salesCount: { increment: quantity } },
         select: { name: true, price: true },
       });
@@ -80,7 +80,7 @@ export async function confirmApprovedOrder(db, { customerId, idempotencyKey, pay
       orderItems.push({ productId, quantity, name: product.name, unitPrice: product.price, lineTotal: lineTotal.toFixed(2) });
     }
     if (failed.length) {
-      const stock = await tx.product.findMany({ where: { id: { in: failed.map(line => line.productId) } },
+      const stock = await tx.product.findMany({ where: { listingState: 'listed', id: { in: failed.map(line => line.productId) } },
         select: { id: true, stockQuantity: true } });
       const conflicts = validateCartStock(failed, stock).items.filter(line => line.reason);
       throw checkoutError('STOCK_CONFLICT', 'Some items are no longer available in the requested quantity.', { items: conflicts });

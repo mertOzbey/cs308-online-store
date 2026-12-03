@@ -75,7 +75,7 @@ export function createReviewRouter(db, config) {
 
   router.get('/products/:productId', async (req, res) => {
     const id = parseProductId(req.params.productId);
-    const product = id && await db.product.findUnique({ where: { id }, include: { category: true } });
+    const product = id && await db.product.findUnique({ where: { id, listingState: 'listed' }, include: { category: true } });
     if (!product) return res.status(404).json({ error: 'Product not found.' });
     const [withSummary] = await withRatingSummaries(db, [product]);
     res.json(withSummary);
@@ -84,7 +84,7 @@ export function createReviewRouter(db, config) {
   // Public: only approved comments, never pending or rejected text.
   router.get('/products/:productId/comments', async (req, res) => {
     const productId = parseProductId(req.params.productId);
-    const product = productId && await db.product.findUnique({ where: { id: productId }, select: { id: true } });
+    const product = productId && await db.product.findUnique({ where: { id: productId, listingState: 'listed' }, select: { id: true } });
     if (!product) return res.status(404).json({ error: 'Product not found.' });
     const comments = await db.comment.findMany({
       where: { productId, status: 'approved' },

@@ -11,7 +11,7 @@ export function createFavoritesRouter(db, config) {
 
   router.get('/', async (req, res) => {
     const products = await db.product.findMany({
-      where: { favorites: { some: { customerId: req.user.id } } },
+      where: { listingState: 'listed', favorites: { some: { customerId: req.user.id } } },
       include: { category: true },
       orderBy: [{ name: 'asc' }, { id: 'asc' }],
     });

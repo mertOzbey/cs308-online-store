@@ -55,7 +55,7 @@ export function normalizeCheckoutRequest(request) {
 
 async function quoteCurrentCatalog(prisma, items) {
   const products = await prisma.product.findMany({
-    where: { id: { in: items.map(({ productId }) => productId) } },
+    where: { listingState: 'listed', id: { in: items.map(({ productId }) => productId) } },
     select: { id: true, price: true },
   });
   const productsById = new Map(products.map((product) => [product.id, product]));

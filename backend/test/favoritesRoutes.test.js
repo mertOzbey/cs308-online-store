@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { after, before, test } from 'node:test';
+import { after, test } from 'node:test';
 import { createApp } from '../src/app.js';
 import { readAuthConfig } from '../src/authConfig.js';
 import { createSessionService } from '../src/sessions.js';
 import { useTestDatabase } from './helpers/testDatabase.js';
 
-const { db } = useTestDatabase();
+const { db } = useTestDatabase({ afterMigrate: setup });
 const config = readAuthConfig({ APP_ORIGIN: 'http://localhost:5173' });
 const sessions = createSessionService(db);
 let server, base, product, alice, bob, staff;
@@ -24,7 +24,7 @@ function request(method, suffix = '', token, origin = config.allowedOrigins[0]) 
   return fetch(base + '/api/favorites' + suffix, { method, headers });
 }
 
-before(async () => {
+async function setup() {
   server = createApp(db, { authConfig: config }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   base = 'http://127.0.0.1:' + server.address().port;
@@ -36,7 +36,7 @@ before(async () => {
     description: 'Desk lamp', warrantyStatus: 'Active', distributorInformation: 'Sulina',
     category: { create: { name: 'Lighting' } },
   } });
-});
+}
 
 after(async () => { if (server) await new Promise(resolve => server.close(resolve)); });
 

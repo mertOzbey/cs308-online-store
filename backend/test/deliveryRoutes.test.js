@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
-import { before, after, test } from 'node:test';
+import { after, test } from 'node:test';
 import { createApp } from '../src/app.js';
 import { confirmApprovedOrder } from '../src/approvedOrder.js';
 import { useTestDatabase } from './helpers/testDatabase.js';
 
-const { db } = useTestDatabase();
+const { db } = useTestDatabase({ afterMigrate: setup });
 const ORIGIN = 'http://localhost:5173';
 
 let server;
@@ -87,7 +87,7 @@ function update(user, id, status) {
   );
 }
 
-before(async () => {
+async function setup() {
   server = createApp(db).listen(0, '127.0.0.1');
   await once(server, 'listening');
   base = 'http://127.0.0.1:' + server.address().port;
@@ -111,7 +111,7 @@ before(async () => {
       category: { create: { name: 'Test Makeup' } },
     },
   });
-});
+}
 
 after(async () => {
   if (server) {
@@ -230,4 +230,43 @@ test('concurrent manager requests produce one successful update', async () => {
   });
 
   assert.equal(saved.status, 'in_transit');
+});
+
+test('product manager controls inventory while sales controls publication', async () => {
+  const path = '/api/admin/catalog';
+  const sales = await account('Sales', 'SALES_MANAGER');
+  assert.equal((await request('GET', path + '/products')).status, 401);
+  assert.equal((await request('GET', path + '/products', customer)).status, 403);
+  assert.equal((await request('GET', path + '/products', sales)).status, 403);
+  const category = await request('POST', path + '/categories', manager, { name: 'Skincare' });
+  assert.equal(category.status, 201);
+  const { id: categoryId } = await category.json();
+  const draft = await request('POST', path + '/products', manager, {
+    name: 'Test cream', model: 'TC', serialNumber: randomUUID(), description: 'Cream',
+    warrantyStatus: 'None', distributorInformation: 'Sulina', categoryId, stockQuantity: 5,
+  });
+  assert.equal(draft.status, 201);
+  const { id } = await draft.json();
+  const productPath = path + '/products/' + id;
+  const categoryPath = path + '/categories/' + categoryId;
+  assert.equal((await request('GET', '/api/products/' + id)).status, 404);
+  assert.equal((await request('PUT', productPath + '/price', manager, { price: '19.95' })).status, 403);
+  assert.equal((await request('PUT', productPath + '/price', sales, { price: '19.95' })).status, 204);
+  assert.equal((await request('GET', '/api/products/' + id)).status, 200);
+  assert.equal((await request('PATCH', productPath + '/stock', manager, { stockQuantity: 9, previousQuantity: 5 })).status, 204);
+  assert.equal((await request('PATCH', productPath + '/stock', manager, { stockQuantity: 2, previousQuantity: 5 })).status, 409);
+  assert.equal((await request('DELETE', categoryPath, manager)).status, 409);
+  assert.equal((await request('DELETE', productPath, manager)).status, 204);
+  assert.equal((await request('GET', '/api/products/' + id)).status, 404);
+  assert.equal((await request('DELETE', categoryPath, manager)).status, 204);
+  assert.equal((await (await request('GET', '/api/categories')).json()).some(c => c.id === categoryId), false);
+});
+
+test('manager can open the delivery invoice PDF', async () => {
+  const order = await purchase();
+  const path = '/api/admin/catalog/invoices/' + order.id;
+  const response = await request('GET', path, manager);
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type'), /application\/pdf/);
+  assert.equal((await response.text()).slice(0, 5), '%PDF-');
 });

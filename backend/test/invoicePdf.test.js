@@ -41,9 +41,23 @@ test('screen and PDF consume the same rounded values and preserve Turkish text',
   assert.equal(screen.items[0].unitPrice, '10.01');
   assert.match(pdf.subarray(0, 8).toString(), /^%PDF-/);
   assert.equal(parsed.pages, 1);
+  for (const label of ['INVOICE NUMBER', 'ORDER NUMBER', '25 November 2026', 'BILLING DETAILS',
+    'PRODUCT', 'QUANTITY', 'UNIT PRICE', 'AMOUNT', 'GRAND TOTAL', 'Page 1 of 1']) {
+    assert.ok(parsed.text.includes(label), label);
+  }
   for (const value of ['Çağla Şahin', 'Çiçek Sokak', 'Üsküdar', 'İstanbul', 'Güneş Kremi', '10.01 TRY']) {
     assert.match(parsed.text, new RegExp(value));
   }
+});
+
+test('additional invoice pages use English headings and page numbers', async () => {
+  const order = orderSnapshot();
+  order.items = Array.from({ length: 40 }, (_, i) => ({ ...order.items[0], productId: i + 1 }));
+  const { pdf } = await createInvoiceDocuments(order);
+  const parsed = await readPdf(pdf);
+  assert.ok(parsed.pages > 1);
+  assert.match(parsed.text, /Invoice INV-7001 - continued/);
+  assert.ok(parsed.text.includes(`Page ${parsed.pages} of ${parsed.pages}`));
 });
 
 test('a later catalog price change leaves the PDF and screen total unchanged', async () => {

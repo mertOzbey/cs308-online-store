@@ -47,12 +47,12 @@ export function createInvoiceEmailService({ db, transport, from, now = () => new
           from,
           to: invoice.customer.email,
           messageId,
-          subject: `Sulina faturanız ${invoice.invoiceNumber}`,
+          subject: `Your Sulina invoice ${invoice.invoiceNumber}`,
           text: [
-            `Merhaba ${invoice.customer.name},`,
+            `Hello ${invoice.customer.name},`,
             '',
-            `${invoice.invoiceNumber} numaralı faturanız ektedir.`,
-            `Toplam: ${invoice.total} ${invoice.currency}`,
+            `Your invoice ${invoice.invoiceNumber} is attached.`,
+            `Total: ${invoice.total} ${invoice.currency}`,
           ].join('\n'),
           attachments: [{
             filename: filename(invoice.invoiceNumber),

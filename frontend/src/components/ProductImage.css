@@ -1,0 +1,33 @@
+.product-image {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+.product-image img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.product-image--detail {
+  border-radius: var(--radius-md);
+}
+
+.product-image__fallback {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: center;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.product-image__fallback i {
+  font-size: 1.75rem;
+}

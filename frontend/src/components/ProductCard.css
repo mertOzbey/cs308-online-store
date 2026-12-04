@@ -22,17 +22,6 @@
   opacity: 0.72;
 }
 
-.product-card__image {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 4 / 3;
-  background: linear-gradient(135deg, var(--color-primary-light), var(--color-bg));
-  color: var(--color-rose);
-  font-family: var(--font-heading);
-  font-size: 3.5rem;
-  font-weight: 600;
-}
-
 .product-card__body {
   flex: 1;
   padding: 1rem 1rem 0.5rem;

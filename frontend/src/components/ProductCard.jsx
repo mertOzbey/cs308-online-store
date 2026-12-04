@@ -1,3 +1,4 @@
+import ProductImage from './ProductImage.jsx';
 import { FavoriteControl } from './Favorites.jsx';
 import { Link } from 'react-router-dom';
 import { formatPrice, getStockStatus } from '../utils/productFormat.js';
@@ -10,9 +11,7 @@ export default function ProductCard({ product, onAddToCart, cartBusy = false, sh
 
   return (
     <article className="product-card" data-stock={stock.level}>
-      <div className="product-card__image" aria-hidden="true">
-        <span>{product.name.charAt(0).toUpperCase()}</span>
-      </div>
+      <ProductImage product={product} />
 
       <div className="product-card__body">
         {product.category && (

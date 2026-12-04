@@ -4,6 +4,18 @@ import perfume from './rose-eau-de-parfum.webp'
 import lamp from './demo-lamp.webp'
 import box from './last-unit.webp'
 
+const catalogAssets = import.meta.glob('./store-catalog/*.webp', {
+  eager: true,
+  import: 'default',
+  query: '?url',
+})
+const catalogBySerial = new Map(
+  Object.entries(catalogAssets).map(([path, url]) => [
+    path.slice('./store-catalog/'.length, -'.webp'.length),
+    url,
+  ]),
+)
+
 // The original storefront samples have model codes. The rehearsal products
 // share a model but have distinct serial numbers. IDs vary across databases.
 const byModel = new Map([
@@ -22,5 +34,8 @@ const byName = new Map([
 ])
 
 export function findProductImage(product) {
-  return bySerial.get(product.serialNumber) ?? byModel.get(product.model) ?? byName.get(product.name)
+  return catalogBySerial.get(product.serialNumber)
+    ?? bySerial.get(product.serialNumber)
+    ?? byModel.get(product.model)
+    ?? byName.get(product.name)
 }

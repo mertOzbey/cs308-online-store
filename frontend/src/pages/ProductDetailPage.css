@@ -18,17 +18,6 @@
   align-items: start;
 }
 
-.detail-image {
-  min-height: 420px;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(135deg, #f1e1e8, #fcf8fa);
-  border-radius: 16px;
-  color: #b95b79;
-  font-family: Georgia, serif;
-  font-size: 100px;
-}
-
 .detail-information {
   min-width: 0;
   padding: 24px;
@@ -88,10 +77,6 @@
   .product-detail {
     padding: 16px;
     margin: 20px auto;
-  }
-
-  .detail-image {
-    min-height: 260px;
   }
 
   .detail-information {

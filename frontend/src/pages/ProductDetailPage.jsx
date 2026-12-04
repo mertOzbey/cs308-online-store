@@ -1,3 +1,4 @@
+import ProductImage from '../components/ProductImage.jsx'
 import { FavoriteControl } from '../components/Favorites.jsx'
 import ProductReviews from '../components/ProductReviews.jsx'
 import { useEffect, useState } from 'react'
@@ -71,9 +72,7 @@ export default function ProductDetailPage({
       </Link>
 
       <div className="detail-grid">
-        <div className="detail-image" aria-hidden="true">
-          {product.name.charAt(0).toUpperCase()}
-        </div>
+        <ProductImage product={product} detail />
 
         <div className="detail-information">
           <p className="detail-category">

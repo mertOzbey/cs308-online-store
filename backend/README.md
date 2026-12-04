@@ -55,9 +55,15 @@ docker compose up -d --wait
 npm run db:generate
 npm run db:validate
 npm run db:deploy
+npm run db:seed
 npm run db:check
 npm test
 ```
+
+`npm run db:seed` loads the English storefront catalog from
+`prisma/store-catalog.json` (14 categories, 10 products each). Run it after
+migrations on a new database. On later runs it adds only missing categories
+and serial numbers, preserving existing prices, stock and sales counts.
 
 The Compose service binds PostgreSQL to `127.0.0.1:5432`. The example password
 is for local development only. Keep real credentials in `.env`, which is already

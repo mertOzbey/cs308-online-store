@@ -28,10 +28,12 @@ it('submits navbar search and carries an approved item into the cart, updates an
   fireEvent.change(screen.getByRole('searchbox', { name: 'Search beauty products' }), { target: { value: 'Lipstick' } });
   fireEvent.click(screen.getByRole('button', { name: 'Submit search' }));
   expect(await screen.findByRole('heading', { name: 'Lipstick' })).toBeInTheDocument();
-  expect(screen.getByLabelText('Search products')).toHaveValue('Lipstick');
+  expect(screen.getByRole('searchbox')).toHaveAccessibleName('Search products');
+  expect(screen.getByRole('searchbox')).toHaveValue('Lipstick');
   fireEvent.click(screen.getByRole('button', { name: 'Add to cart' }));
   fireEvent.click(await screen.findByRole('link', { name: 'Cart with 1 items' }));
   expect(screen.getByRole('heading', { name: 'Cart', level: 1 })).toBeInTheDocument();
+  expect(screen.getByRole('searchbox', { name: 'Search beauty products' })).toBeInTheDocument();
   fireEvent.change(screen.getByLabelText('Quantity for Lipstick'), { target: { value: '2' } });
   fireEvent.click(screen.getByRole('button', { name: 'Update quantity' }));
   await screen.findByRole('link', { name: 'Cart with 2 items' });

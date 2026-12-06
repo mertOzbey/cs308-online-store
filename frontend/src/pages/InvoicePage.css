@@ -1,4 +1,6 @@
 .invoice-page {
+  --font-heading: var(--font-body);
+  font-family: var(--font-body);
   max-width: 1000px;
   margin: 32px auto;
   padding: 24px;

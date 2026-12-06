@@ -15,6 +15,7 @@
     "db:seed": "node scripts/seed-store-catalog.js",
     "db:status": "prisma migrate status",
     "admin:create": "node scripts/create-admin.js",
+    "mail:verify": "node scripts/verify-smtp.js",
     "db:check": "node scripts/check-database.js",
     "test": "node --test --test-concurrency=1 test/*.test.js",
     "start": "node src/server.js",

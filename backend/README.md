@@ -270,10 +270,36 @@ delete or roll back the order. Retrying the same checkout key or calling
 `POST /api/invoices/:invoiceNumber/email` uses the same order and stable invoice
 number; a successful delivery is not sent twice.
 
-The demo accepts only `SMTP_MODE=test` with `127.0.0.1`, `localhost`, `::1` or
-the Compose service name `mailpit`. This guard prevents accidentally pointing
-the coursework build at a public SMTP server. Mailpit captures every recipient
-locally, so the stored customer address is never delivered to a real mailbox.
+Use `SMTP_MODE=test` for the local Mailpit inbox or `SMTP_MODE=smtp`
+for authenticated real delivery. Test mode accepts only local Mailpit hosts.
+Real mode uses verified TLS on port 465 or STARTTLS on port 587.
+
+For Gmail, enable two-step verification and create a Google app password.
+Use a dedicated store mailbox. Put the following values only in the ignored
+`backend/.env`, replacing its existing SMTP entries:
+
+```dotenv
+SMTP_MODE="smtp"
+SMTP_HOST="smtp.gmail.com"
+SMTP_PORT="465"
+SMTP_FROM="Sulina <your-store@gmail.com>"
+SMTP_USER="your-store@gmail.com"
+SMTP_PASS="your-app-password"
+```
+
+Run `npm run mail:verify` from `backend/` to check connectivity and
+authentication without sending mail. Restart the backend after configuration.
+Complete an approved purchase using an account with a real recipient address,
+then check its inbox and spam folder for the matching PDF. The recipient is
+loaded from the saved order, never supplied by the checkout client.
+SMTP acceptance does not guarantee inbox delivery.
+
+Keep credentials out of commits, screenshots and chat. For another team
+member's local installation, configure their own sender or distribute team
+credentials through a private channel. Gmail application passwords:
+https://support.google.com/accounts/answer/185833
+
+For local demo delivery, keep the example test SMTP settings.
 
 Copy `.env.example` to `.env`, then start PostgreSQL and Mailpit:
 
@@ -295,7 +321,7 @@ Environment variables:
 
 | Variable | Demo value | Purpose |
 | --- | --- | --- |
-| `SMTP_MODE` | `test` | Mandatory safety mode; no production SMTP is accepted. |
+| `SMTP_MODE` | `test` | Local capture mode; use `smtp` for real delivery. |
 | `SMTP_HOST` | `127.0.0.1` | Local Mailpit SMTP host (`mailpit` inside Compose). |
 | `SMTP_PORT` | `1025` | Mailpit SMTP port. |
 | `SMTP_FROM` | `Sulina Demo <no-reply@sulina.test>` | Sender shown in the captured message. |

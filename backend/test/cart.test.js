@@ -1,6 +1,6 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createApp } from '../src/app.js';
+import { createTestApp } from './helpers/testApp.js';
 import { parseCartItems, validateCartStock } from '../src/cartValidation.js';
 
 test('combines duplicate lines before comparing stock', () => {
@@ -29,7 +29,7 @@ let catalog = [];
 let fail = false;
 let lastQuery;
 before(async () => {
-  const app = createApp({ product: { findMany: async (query) => {
+  const app = createTestApp({ product: { findMany: async (query) => {
     lastQuery = query;
     if (fail) throw new Error('database unavailable');
     return catalog;

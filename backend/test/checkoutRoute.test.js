@@ -93,6 +93,47 @@ test('checkout authenticates before trusting body identity or creating an attemp
   assert.equal(await db.order.count({ where: { customerId: buyer.id } }), 0);
 });
 
+async function sessionFor(role) {
+  const user = await db.user.update({ where: { id: (await createCustomer(role)).id }, data: { role } });
+  const token = randomBytes(32).toString('base64url');
+  await db.authSession.create({ data: {
+    tokenHash: createHash('sha256').update(token).digest('hex'),
+    userId: user.id,
+    expiresAt: new Date(Date.now() + 300000),
+  } });
+  return `${config.cookieName}=${token}`;
+}
+
+test('only customers can check out: guests get 401 and the three staff roles get 403', async () => {
+  const send = (cookie) => fetch(`${base}/api/checkout`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: config.allowedOrigins[0], ...(cookie && { Cookie: cookie }) },
+    body: JSON.stringify(requestBody(randomUUID())),
+  });
+
+  const guest = await send();
+  assert.equal(guest.status, 401);
+  assert.deepEqual(await guest.json(), { error: 'Authentication required.' });
+
+  for (const role of ['PRODUCT_MANAGER', 'SALES_MANAGER', 'SUPPORT_AGENT']) {
+    const staff = await send(await sessionFor(role));
+    assert.equal(staff.status, 403, role);
+    assert.deepEqual(await staff.json(), { error: 'Access is not permitted.' });
+    assert.equal(staff.headers.get('cache-control'), 'no-store');
+  }
+  assert.deepEqual(await counts(), { stockQuantity: 5, salesCount: 0 });
+  assert.equal(await db.order.count(), 0);
+
+  const customer = await send(await sessionFor('CUSTOMER'));
+  assert.equal(customer.status, 201);
+  const body = await customer.json();
+  assert.equal(body.payment.status, 'approved');
+  assert.equal(body.order.total, '24.68');
+  assert.deepEqual(body.invoiceEmail, { status: 'disabled' });
+  assert.deepEqual(await counts(), { stockQuantity: 3, salesCount: 2 });
+  assert.equal(await db.order.count(), 1);
+});
+
 test('decline then approval uses server prices, commits once and replays exactly', async () => {
   const decline = await checkout(requestBody(randomUUID(), 'mock_decline'));
   assert.equal(decline.status, 402);

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { afterEach, beforeEach, test } from 'node:test';
-import { createApp } from '../src/app.js';
+import { createTestApp } from './helpers/testApp.js';
 import { readAuthConfig } from '../src/authConfig.js';
 import { useTestDatabase } from './helpers/testDatabase.js';
 
@@ -72,7 +72,7 @@ beforeEach(async () => {
     userId: buyer.id,
     expiresAt: new Date(Date.now() + 300000),
   } });
-  server = createApp(db, { authConfig: config }).listen(0, '127.0.0.1');
+  server = createTestApp(db, { authConfig: config }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   base = `http://127.0.0.1:${server.address().port}`;
 });

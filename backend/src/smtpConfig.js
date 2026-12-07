@@ -60,14 +60,19 @@ export function createSmtpTransport(config) {
   });
 }
 
+// Sends nothing. Used when SMTP is not configured, and injected by tests so they
+// never depend on, or send through, the developer's SMTP settings.
+export function createDisabledInvoiceEmailService() {
+  return Object.freeze({
+    enabled: false,
+    deliver: async () => Object.freeze({ status: 'disabled' }),
+  });
+}
+
+// Fails fast on a missing or invalid SMTP configuration; it is never silently disabled.
 export function createConfiguredInvoiceEmailService(db, env = process.env) {
   const config = readSmtpConfig(env);
-  if (!config.enabled) {
-    return Object.freeze({
-      enabled: false,
-      deliver: async () => Object.freeze({ status: 'disabled' }),
-    });
-  }
+  if (!config.enabled) return createDisabledInvoiceEmailService();
   const transport = createSmtpTransport(config);
   return createInvoiceEmailService({ db, transport, from: config.from });
 }

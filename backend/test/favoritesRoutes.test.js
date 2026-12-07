@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { after, test } from 'node:test';
-import { createApp } from '../src/app.js';
+import { createTestApp } from './helpers/testApp.js';
 import { readAuthConfig } from '../src/authConfig.js';
 import { createSessionService } from '../src/sessions.js';
 import { useTestDatabase } from './helpers/testDatabase.js';
@@ -25,7 +25,7 @@ function request(method, suffix = '', token, origin = config.allowedOrigins[0]) 
 }
 
 async function setup() {
-  server = createApp(db, { authConfig: config }).listen(0, '127.0.0.1');
+  server = createTestApp(db, { authConfig: config }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   base = 'http://127.0.0.1:' + server.address().port;
   alice = await account('alice', 'CUSTOMER');

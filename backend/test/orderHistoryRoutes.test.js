@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { before, after, test } from 'node:test';
-import { createApp } from '../src/app.js';
+import { createTestApp } from './helpers/testApp.js';
 import { confirmApprovedOrder } from '../src/approvedOrder.js';
 import { useTestDatabase } from './helpers/testDatabase.js';
 
@@ -37,7 +37,7 @@ function purchase(buyer) {
 }
 
 before(async () => {
-  server = createApp(db).listen(0, '127.0.0.1');
+  server = createTestApp(db).listen(0, '127.0.0.1');
   await once(server, 'listening');
   base = 'http://127.0.0.1:' + server.address().port;
   alice = await customer('Alice');

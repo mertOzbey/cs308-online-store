@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { once } from 'node:events';
-import { createApp } from '../src/app.js';
+import { createTestApp } from './helpers/testApp.js';
 import { getSyntheticTestCard } from '../src/mockBankAdapter.js';
 
 const fixture = JSON.parse(await readFile(
@@ -53,7 +53,7 @@ test('the purchase snapshot reconciles in kuruş and identifies the delivery', (
 
 test('shared examples match the mounted session and cart routes', async (t) => {
   const catalog = [{ id: 101, stockQuantity: 1 }, { id: 202, stockQuantity: 3 }];
-  const server = createApp({ product: { findMany: async () => catalog } }).listen(0, '127.0.0.1');
+  const server = createTestApp({ product: { findMany: async () => catalog } }).listen(0, '127.0.0.1');
   t.after(() => new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve())));
   await once(server, 'listening');
   const base = 'http://127.0.0.1:' + server.address().port;

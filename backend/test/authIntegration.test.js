@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { before, after, beforeEach, test } from 'node:test';
-import { createApp } from '../src/app.js';
+import { createTestApp } from './helpers/testApp.js';
 import { useTestDatabase } from './helpers/testDatabase.js';
 import { readAuthConfig } from '../src/authConfig.js';
 import { createAuthentication } from '../src/authentication.js';
@@ -30,7 +30,7 @@ async function listen(app) {
   return instance;
 }
 before(async () => {
-  const app = createApp(appDb, { authConfig: config });
+  const app = createTestApp(appDb, { authConfig: config });
   // Contract harness only: Damla owns the real registration/login/logout routes.
   app.post('/__test__/register', auth.requireTrustedOrigin, async (req, res) => {
     try {
@@ -56,7 +56,7 @@ before(async () => {
   });
   app.get('/__test__/sales', auth.requireAuth, requireRoles('SALES_MANAGER'), (_req, res) => res.sendStatus(204));
   server = await listen(app);
-  releaseServer = await listen(createApp(db, { authConfig: config }));
+  releaseServer = await listen(createTestApp(db, { authConfig: config }));
   base = 'http://127.0.0.1:' + server.address().port;
   releaseBase = 'http://127.0.0.1:' + releaseServer.address().port;
 });

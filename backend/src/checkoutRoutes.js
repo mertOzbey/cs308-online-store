@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { Router } from 'express';
 import { confirmApprovedOrder } from './approvedOrder.js';
 import { createAuthentication } from './authentication.js';
+import { requireRoles } from './authorization.js';
 import {
   createMockBankAdapter,
   MockBankIdempotencyError,
@@ -122,7 +123,8 @@ export function createCheckoutRouter(prisma, authConfig, {
     }
   }
 
-  router.post('/', auth.requireAuth, async (req, res) => {
+  // Only customers buy: staff accounts get 403 before any payment attempt or order.
+  router.post('/', auth.requireAuth, requireRoles('CUSTOMER'), async (req, res) => {
     let checkout;
     try {
       checkout = normalizeCheckoutRequest(req.body);

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';
 import { parseSetCookie } from 'cookie';
-import { createApp } from '../src/app.js';
+import { createTestApp } from './helpers/testApp.js';
 import { readAuthConfig } from '../src/authConfig.js';
 import { hashPassword } from '../src/passwords.js';
 
@@ -51,7 +51,7 @@ const prisma = {
 
 before(async () => {
   passwordHash = await hashPassword(password);
-  server = createApp(prisma, { authConfig: config }).listen(0, '127.0.0.1');
+  server = createTestApp(prisma, { authConfig: config }).listen(0, '127.0.0.1');
   await new Promise((resolve, reject) => {
     server.once('listening', resolve);
     server.once('error', reject);

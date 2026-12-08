@@ -127,7 +127,7 @@
         "stockQuantity": 14,
         "price": "3299",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
+        "warrantyStatus": "2-year worldwide manufacturer warranty.",
         "distributorInformation": "Not specified"
       },
       {
@@ -138,7 +138,7 @@
         "stockQuantity": 17,
         "price": "1499",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
+        "warrantyStatus": "2-year manufacturer warranty.",
         "distributorInformation": "Not specified"
       },
       {
@@ -193,7 +193,7 @@
         "stockQuantity": 8,
         "price": "2099",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
+        "warrantyStatus": "2-year manufacturer warranty.",
         "distributorInformation": "Not specified"
       },
       {
@@ -1183,7 +1183,7 @@
         "price": "219",
         "salesCount": 0,
         "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "distributorInformation": "Kopaş Kozmetik Pazarlama ve Sanayi A.Ş. handles domestic distribution of its Dalin products, including the Flower Garden baby cologne, 150 ml (barcode 8690605065867). The Turkish Competition Board describes Kopaş’s in-house distribution, including the domestic perfumery channel. The exact listing identifies Kopaş for this variant."
       },
       {
         "name": "Himalaya Baby Powder, 200 g",
@@ -1194,7 +1194,7 @@
         "price": "279",
         "salesCount": 0,
         "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "distributorInformation": "ESFA Group is identified by Himalaya Wellness Turkey as its authorized distributor. The Turkish manufacturer catalog lists this 200 g variant."
       },
       {
         "name": "Dalin Baby Oil, 50 ml",
@@ -1205,7 +1205,7 @@
         "price": "89",
         "salesCount": 0,
         "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "distributorInformation": "Kopaş Kozmetik Pazarlama ve Sanayi A.Ş. handles domestic distribution of its Dalin products, including the baby oil, 50 ml (barcode 8690605048693). The Turkish Competition Board describes Kopaş’s in-house distribution, including the domestic perfumery channel. The exact listing identifies Kopaş for this variant."
       },
       {
         "name": "Dalin Bıcı Bıcı Scented Baby Cologne, 150 ml",
@@ -1216,7 +1216,7 @@
         "price": "150",
         "salesCount": 0,
         "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "distributorInformation": "Kopaş Kozmetik Pazarlama ve Sanayi A.Ş. handles domestic distribution of its Dalin products, including the Bıcı Bıcı baby cologne, 150 ml (barcode 8690605054366). The Turkish Competition Board describes Kopaş’s in-house distribution, including the domestic perfumery channel. The exact listing identifies Kopaş for this variant."
       },
       {
         "name": "Dalin Sea Breeze Baby Cologne, 150 ml",
@@ -1227,7 +1227,7 @@
         "price": "219",
         "salesCount": 0,
         "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "distributorInformation": "Kopaş Kozmetik Pazarlama ve Sanayi A.Ş. handles domestic distribution of its Dalin products, including the Sea Breeze baby cologne, 150 ml (barcode 8690605074821). The Turkish Competition Board describes Kopaş’s in-house distribution, including the domestic perfumery channel. The exact listing identifies Kopaş for this variant."
       },
       {
         "name": "Benri Baby Cleansing Cotton Pads, 60 Count",
@@ -1564,7 +1564,7 @@
         "price": "1080",
         "salesCount": 0,
         "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "distributorInformation": "Limonian lists this 50 ml Hyalu-Cica Water-Fit Sun Serum SPF 50+ PA++++ and identifies itself as SKIN1004’s official distributor in Turkey."
       },
       {
         "name": "SKIN1004 Madagascar Centella Hyalu-Cica Silky-Fit Sun Stick SPF 50+ PA++++, 20 g",
@@ -1586,7 +1586,7 @@
         "price": "1080",
         "salesCount": 0,
         "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "distributorInformation": "Limonian lists this 50 ml Madagascar Centella Tone Brightening Tone-Up Sunscreen and identifies itself as SKIN1004’s official distributor in Turkey."
       },
       {
         "name": "SKIN1004 Madagascar Centella Hyaluronic Acid Water-Based Sun Serum SPF 50+, 2 x 50 ml",

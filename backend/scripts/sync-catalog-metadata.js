@@ -43,14 +43,14 @@ function validateResearch() {
   }
 }
 
-async function sync(tx) {
+async function sync(tx, apply) {
   const rows = [...batchA, ...batchB];
   const products = await tx.product.findMany({
     where: { serialNumber: { in: rows.map(row => row.serialNumber) } },
     select: { serialNumber: true, warrantyStatus: true, distributorInformation: true, updatedAt: true },
   });
   const bySerial = new Map(products.map(product => [product.serialNumber, product]));
-  const report = { mode: 'dry-run', examined: rows.length, currentFields: 0,
+  const report = { mode: apply ? 'apply' : 'dry-run', examined: rows.length, currentFields: 0,
     appliedFields: 0, changes: [], conflicts: [], missingSerials: [], unresolved: [] };
 
   for (const row of rows) {
@@ -62,16 +62,26 @@ async function sync(tx) {
       report.missingSerials.push(serialNumber);
       continue;
     }
+    const data = {};
+    const where = { serialNumber, updatedAt: product.updatedAt };
     for (const field of fields) {
       const desired = row[field];
       if (desired === null) continue;
       if (product[field] === desired) {
         report.currentFields++;
       } else if (product[field] === placeholder) {
+        where[field] = placeholder;
+        data[field] = desired;
         report.changes.push({ serialNumber, field, value: desired });
       } else {
         report.conflicts.push({ serialNumber, field, existing: product[field], researched: desired });
       }
+    }
+    const count = Object.keys(data).length;
+    if (apply && count) {
+      const result = await tx.product.updateMany({ where, data: { ...data, updatedAt: product.updatedAt } });
+      if (result.count !== 1) throw new Error('Concurrent catalog edit. Retry for ' + serialNumber);
+      report.appliedFields += count;
     }
   }
   return report;
@@ -79,11 +89,11 @@ async function sync(tx) {
 
 try {
   const args = process.argv.slice(2);
-  if (args.length > 1 || (args.length && args[0] !== '--dry-run')) {
-    throw new Error('Usage: npm run db:sync-catalog-metadata -- [--dry-run]');
+  if (args.length > 1 || (args.length && !['--apply', '--dry-run'].includes(args[0]))) {
+    throw new Error('Usage: npm run db:sync-catalog-metadata -- [--dry-run | --apply]');
   }
   validateResearch();
-  const report = await prisma.$transaction(sync,
+  const report = await prisma.$transaction(tx => sync(tx, args[0] === '--apply'),
     { isolationLevel: 'Serializable', timeout: 30000 });
   console.log(JSON.stringify(report, null, 2));
 } finally {

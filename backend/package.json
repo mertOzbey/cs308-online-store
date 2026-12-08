@@ -19,7 +19,8 @@
     "db:check": "node scripts/check-database.js",
     "test": "node --test --test-concurrency=1 test/*.test.js",
     "start": "node src/server.js",
-    "dev": "node --watch src/server.js"
+    "dev": "node --watch src/server.js",
+    "db:sync-catalog-metadata": "node scripts/sync-catalog-metadata.js"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",

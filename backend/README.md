@@ -65,6 +65,27 @@ npm test
 migrations on a new database. On later runs it adds only missing categories
 and serial numbers, preserving existing prices, stock and sales counts.
 
+### Refresh warranty and distributor information
+
+Fresh seeds include the reviewed values. For an existing catalog, run the following
+from `backend/` with `DATABASE_URL` set to the target PostgreSQL database.
+
+```sh
+npm run db:sync-catalog-metadata -- --dry-run
+npm run db:sync-catalog-metadata -- --apply
+```
+
+The default is a read-only preview. Both modes validate each research batch against
+its seven categories and 70 distinct serials. The JSON report lists proposed field
+changes, fields already current, applied field count, missing serials, conflicting
+store values and unresolved fields by serial. The research notes and source URLs
+for each serial are in `prisma/catalog-metadata/batch-a.json` and `batch-b.json`.
+A null research field is skipped. Apply fills only the original `Not specified`
+placeholder on an existing product. Review conflicts and missing serials individually.
+A second run skips current values. All writes share a serializable transaction.
+If an error or concurrent write aborts it, run the preview again before retrying.
+Prices, stock, sales, product IDs and order history are preserved.
+
 The Compose service binds PostgreSQL to `127.0.0.1:5432`. The example password
 is for local development only. Keep real credentials in `.env`, which is already
 ignored by Git. No shared or hosted database credentials were provided.

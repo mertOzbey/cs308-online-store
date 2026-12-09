@@ -44,6 +44,51 @@ test('Progress demo: customer order history, delivery status and invoice in the 
     await empty(shop).waitFor();
     assert.equal(await shop.locator('.order-card').count(), 0);
 
+    run.step = 'customer pays for two lamps';
+    await shop.goto('/products/' + lamp.id);
+    await shop.getByRole('button', { name: 'Add to cart' }).click();
+    await shop.getByRole('link', { name: 'Cart with 1 items' }).click();
+    await shop.getByLabel('Quantity for ' + lamp.name).fill('2');
+    await shop.getByRole('button', { name: 'Update quantity' }).click();
+    await shop.getByRole('link', { name: 'Cart with 2 items' }).waitFor();
+    await shop.goto('/checkout');
+    await shop.getByRole('heading', { name: 'Checkout', exact: true }).waitFor();
+    const card = shop.getByLabel('Test card number');
+    await card.fill('4242 4242 4242 4242');
+    const [response] = await Promise.all([
+      shop.waitForResponse(r => r.url() === origin + '/api/checkout'),
+      card.press('Enter'),
+    ]);
+    assert.equal(response.status(), 201);
+    const { order } = await response.json();
+    run.orderId = order.orderId;
+    await shop.getByRole('heading', { name: order.invoiceNumber }).waitFor();
+
+    const stored = await db.order.findUniqueOrThrow({ where: { id: order.orderId }, include: { items: true } });
+    assert.equal(stored.customerId, buyer.id);
+    assert.equal(stored.total.toFixed(2), '25.00');
+    assert.deepEqual(stored.items.map(i => [i.productId, i.quantity]), [[lamp.id, 2]]);
+
+    run.step = 'history lists the processing order';
+    await shop.getByRole('link', { name: 'Orders', exact: true }).click();
+    await heading(shop).waitFor();
+    const entry = shop.getByTestId('order-' + order.orderId);
+    async function expectStatus(label, status) {
+      const badge = entry.locator('.order-card__status');
+      await badge.getByText(label, { exact: true }).waitFor();
+      assert.equal(await badge.getAttribute('data-status'), status);
+    }
+    await entry.getByRole('heading', { name: 'Order #' + order.orderId }).waitFor();
+    const purchased = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'Europe/Istanbul' })
+      .format(stored.purchasedAt);
+    await entry.getByText('Purchased ' + purchased).waitFor();
+    await entry.getByText('Invoice ' + order.invoiceNumber).waitFor();
+    await entry.getByText(lamp.name + ' × 2', { exact: true }).waitFor();
+    const total = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format('25.00');
+    assert.equal((await entry.locator('.order-card__total span').nth(1).textContent()).trim(), total);
+    await expectStatus('Processing', 'processing');
+    assert.equal(await shop.locator('.order-card').count(), 1);
+
     t.diagnostic(JSON.stringify({ ...run, result: 'PASS' }));
   } catch (cause) {
     throw new Error(JSON.stringify({ ...run, result: 'FAIL' }), { cause });

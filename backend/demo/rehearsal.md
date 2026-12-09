@@ -12,8 +12,9 @@ This revision changes the rehearsal and evidence only; the application source is
 the integrated main above. The subsequent report commit does not change runtime code.
 
 **Functional rehearsal passes; overall demo readiness remains conditional.**
-Requirement 9 still has unresolved source data, and five formal bug reports have
-not been verified. A successful synthetic product does not establish metadata
+Requirement 9 still has unresolved source data. Five historical fixed-defect
+reports were subsequently documented as SCRUM-118 through SCRUM-122; their
+retrospective timing and course eligibility remain for teaching staff to assess. A successful synthetic product does not establish metadata
 completeness for the real catalog.
 
 ## Environment and preparation
@@ -191,8 +192,11 @@ See [development-evidence.md](development-evidence.md),
 - Jira exposes 55 sprint-assigned non-epic cards. Excluding two duplicate old
   planning cards and this unmerged card leaves 52 candidates, above 30. Meeting
   quality, original assignment timing and teacher acceptance remain human checks.
-- **Five new bug reports are not proven:** zero standalone Bug issues found in
-  Jira and zero GitHub issues. Fix commits do not replace formal reports.
+- **Bug report follow-up:** the initial audit found no standalone reports. Five
+  retrospective fixed-defect reports are now recorded as SCRUM-118 through
+  SCRUM-122; see [the report index](../../docs/bug-reports/README.md). Their
+  original fix dates and today's report dates are separate. Course eligibility
+  is not asserted merely from creating the records.
 - **Requirement 9 is partial:** the source-data gaps above remain open.
 
 Do not mark overall progress-demo acceptance or SCRUM-117 Done solely from

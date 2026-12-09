@@ -69,3 +69,18 @@ This proves current sprint membership and creation dates; it does not reconstruc
 - Five genuine bug-report records and their reproduction/expected/actual/fix evidence remain unverified.
 - Course participation, consistent timing and individual understanding of code require human evidence; commit and ticket counts do not certify them.
 - Do not mark SCRUM-117 or overall progress-demo readiness fully accepted solely because automated tests pass.
+
+
+## Follow-up recorded later on 9 December 2026
+
+The earlier zero-report finding above is the historical audit snapshot, before
+reports were created. Five distinct already-fixed defects have now been
+retrospectively documented and reverified as SCRUM-118 through SCRUM-122.
+See [the report index](../../docs/bug-reports/README.md) for reproduction, affected
+sources, original fixes and current checks. They are Task records with bug-report
+labels because this Jira project has no Bug type.
+
+This supplies five concrete reports today; it does not establish that five
+reports were filed when the defects were originally found. One concerns test
+infrastructure. Teaching staff still determine timing/quality eligibility.
+Requirement-9 data gaps remain open. No fix date or report date was backdated.

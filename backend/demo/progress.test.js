@@ -40,6 +40,60 @@ test('SCRUM-105 merged store, isolated mailbox and last-unit race', async t => {
     const admin = await browser.newPage({ baseURL: origin });
     shop.setDefaultTimeout(10000);
     admin.setDefaultTimeout(10000);
+    run.step = 'category, name/description search, price/popularity sorting and out-of-stock product';
+    const soldOut = await db.product.create({ data: {
+      name: 'Demo Sold Out', model: 'OUT-117', serialNumber: 'OUT-117',
+      description: 'Searchable unavailable sample', stockQuantity: 0, price: '20.00',
+      salesCount: 9, categoryId: lamp.categoryId,
+      warrantyStatus: 'Demo only', distributorInformation: 'Fictional demo distributor',
+    } });
+    const other = await db.category.create({ data: { name: 'Other rehearsal category' } });
+    await db.product.create({ data: {
+      name: 'Outside category', model: 'OTHER-117', serialNumber: 'OTHER-117',
+      description: 'Excluded by category filter', stockQuantity: 1, price: '1.00',
+      categoryId: other.id, warrantyStatus: 'Demo only', distributorInformation: 'Demo only',
+    } });
+    await shop.goto('/products');
+    await shop.getByLabel('Category', { exact: true }).selectOption(String(lamp.categoryId));
+    const names = () => shop.locator('.product-card__name').allTextContents();
+    await shop.waitForFunction(() => document.querySelectorAll('.product-card').length === 3 &&
+      document.querySelector('.product-grid')?.getAttribute('aria-busy') === 'false');
+    assert.deepEqual((await names()).sort(), [lamp.name, last.name, soldOut.name].sort());
+    for (const [sort, expected] of [
+      ['price_desc', [soldOut.name, lamp.name, last.name]],
+      ['price_asc', [lamp.name, last.name, soldOut.name]],
+      ['popularity', [soldOut.name, lamp.name, last.name]],
+    ]) {
+      await Promise.all([
+        shop.waitForResponse(r => r.url().includes('/api/products?') && new URL(r.url()).searchParams.get('sort') === sort),
+        shop.getByLabel('Sort by').selectOption(sort),
+      ]);
+      await shop.waitForFunction(() => document.querySelector('.product-grid')?.getAttribute('aria-busy') === 'false');
+      assert.deepEqual(await names(), expected);
+    }
+    for (const query of [soldOut.name, 'unavailable sample']) {
+      await shop.getByLabel('Search products', { exact: true }).fill(query);
+      await shop.waitForFunction(() => document.querySelectorAll('.product-card').length === 1 &&
+        document.querySelector('.product-grid')?.getAttribute('aria-busy') === 'false');
+      assert.deepEqual(await names(), [soldOut.name]);
+      assert.ok(await shop.getByRole('button', { name: 'Sold out', exact: true }).isDisabled());
+    }
+    await shop.getByRole('link', { name: soldOut.name, exact: true }).click();
+    assert.ok(await shop.getByRole('button', { name: 'Sold out', exact: true }).isDisabled());
+
+    run.step = 'all nine product fields on the detail screen';
+    await shop.goto('/products/' + lamp.id);
+    await shop.getByRole('heading', { name: lamp.name, exact: true }).waitFor();
+    for (const [label, value] of [
+      ['Product ID', lamp.id], ['Model', lamp.model], ['Serial number', lamp.serialNumber],
+      ['Stock quantity', 5], ['Warranty status', lamp.warrantyStatus],
+      ['Distributor information', lamp.distributorInformation],
+    ]) {
+      assert.equal((await shop.getByText(label, { exact: true }).locator('xpath=following-sibling::dd[1]').textContent()).trim(), String(value));
+    }
+    await shop.getByText(lamp.description, { exact: true }).waitFor();
+    assert.ok((await shop.locator('.detail-price').textContent()).includes('12,50'));
+
     run.step = 'guest cart and login';
     await shop.goto('/products/' + lamp.id);
     await shop.getByRole('button', { name: 'Add to cart' }).click();
@@ -129,6 +183,12 @@ test('SCRUM-105 merged store, isolated mailbox and last-unit race', async t => {
       assert.equal(history.length, 1);
       assert.equal(history[0].orderId, run.orderId);
       assert.equal(history[0].status, status);
+      await shop.goto('/orders');
+      const card = shop.getByTestId('order-' + run.orderId);
+      const label = { processing: 'Processing', 'in-transit': 'In transit', delivered: 'Delivered' }[status];
+      await card.getByText(label, { exact: true }).waitFor();
+      await card.getByText(lamp.name + ' × 2', { exact: true }).waitFor();
+      await card.getByRole('link', { name: 'View invoice' }).waitFor();
     }
     run.step = 'delivery and review eligibility';
     await checkHistory('processing');
@@ -143,6 +203,7 @@ test('SCRUM-105 merged store, isolated mailbox and last-unit race', async t => {
     await delivery.getByRole('button', { name: 'Mark delivered' }).click();
     await delivery.getByText('Delivered', { exact: true }).waitFor();
     await checkHistory('delivered');
+    await shop.goto('/products/' + lamp.id);
 
     run.step = 'immediate rating and moderated publication';
     const comment = 'Verified purchase for demo order ' + run.orderId;

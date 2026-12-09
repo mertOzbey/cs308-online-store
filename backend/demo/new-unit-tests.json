@@ -1,0 +1,136 @@
+{
+  "baseline": "1b894be8cc1be5decfa6107a45502d491c660348",
+  "comparison": "11b0ad5a53953f2fbcb27b327eee608b304a9ec6",
+  "cases": [
+    {
+      "file": "backend/test/mockBankAdapter.test.js",
+      "title": "synthetic approval card returns an approved result with a transaction reference",
+      "introduced": "309ce04|2026-11-25"
+    },
+    {
+      "file": "backend/test/mockBankAdapter.test.js",
+      "title": "synthetic decline card deterministically returns a declined result and reference",
+      "introduced": "309ce04|2026-11-25"
+    },
+    {
+      "file": "backend/test/mockBankAdapter.test.js",
+      "title": "missing card fields are rejected without echoing card values",
+      "introduced": "309ce04|2026-11-25"
+    },
+    {
+      "file": "backend/test/mockBankAdapter.test.js",
+      "title": "replaying the same attempt returns one payment instead of creating a second one",
+      "introduced": "309ce04|2026-11-25"
+    },
+    {
+      "file": "backend/test/mockPaymentService.test.js",
+      "title": "payment service takes the amount from current catalog prices and uses the v1 token contract",
+      "introduced": "f3c6446|2026-11-25"
+    },
+    {
+      "file": "backend/test/mockPaymentService.test.js",
+      "title": "client-supplied amounts are rejected instead of reaching the bank",
+      "introduced": "f3c6446|2026-11-25"
+    },
+    {
+      "file": "backend/test/reviewInput.test.js",
+      "title": "ratings must be integers from 1 to 5",
+      "introduced": "df8e6a6|2026-11-30"
+    },
+    {
+      "file": "backend/test/reviewInput.test.js",
+      "title": "comments are trimmed, non-empty, bounded and well-formed text",
+      "introduced": "df8e6a6|2026-11-30"
+    },
+    {
+      "file": "backend/test/reviewInput.test.js",
+      "title": "a rating and a comment can be sent together or separately",
+      "introduced": "df8e6a6|2026-11-30"
+    },
+    {
+      "file": "backend/test/reviewInput.test.js",
+      "title": "the customer comes from the session, so identity fields in the body are rejected",
+      "introduced": "df8e6a6|2026-11-30"
+    },
+    {
+      "file": "backend/test/reviewInput.test.js",
+      "title": "product ids are positive 32-bit integers",
+      "introduced": "df8e6a6|2026-11-30"
+    },
+    {
+      "file": "backend/test/invoiceData.test.js",
+      "title": "the v1 purchase snapshot becomes the shared screen and PDF invoice data",
+      "introduced": "77cf6ef|2026-11-27"
+    },
+    {
+      "file": "backend/test/invoiceData.test.js",
+      "title": "invoice money uses exact half-up rounding without binary floating point",
+      "introduced": "77cf6ef|2026-11-27"
+    },
+    {
+      "file": "backend/test/invoiceData.test.js",
+      "title": "a later catalog price change cannot change the screen invoice",
+      "introduced": "77cf6ef|2026-11-27"
+    },
+    {
+      "file": "backend/test/invoiceData.test.js",
+      "title": "the persisted invoice number stays stable across data reads",
+      "introduced": "77cf6ef|2026-11-27"
+    },
+    {
+      "file": "backend/test/checkoutContract.test.js",
+      "title": "shared checkout cases use distinct attempts on the same two-product cart",
+      "introduced": "7df45a2|2026-11-25"
+    },
+    {
+      "file": "backend/test/checkoutContract.test.js",
+      "title": "the live mock adapter accepts the payment tokens from the v1 contract",
+      "introduced": "7cfcee4|2026-11-25"
+    },
+    {
+      "file": "backend/test/checkoutContract.test.js",
+      "title": "the purchase snapshot reconciles in kuru\u015f and identifies the delivery",
+      "introduced": "7df45a2|2026-11-25"
+    },
+    {
+      "file": "backend/test/checkoutContract.test.js",
+      "title": "shared examples match the mounted session and cart routes",
+      "introduced": "7df45a2|2026-11-25"
+    },
+    {
+      "file": "frontend/src/utils/deliveryStatus.test.js",
+      "title": "advances processing to in-transit then delivered",
+      "introduced": "13923e1|2026-12-02"
+    },
+    {
+      "file": "frontend/src/utils/deliveryStatus.test.js",
+      "title": "labels statuses and next actions for the admin UI",
+      "introduced": "13923e1|2026-12-02"
+    },
+    {
+      "file": "frontend/src/api/orders.test.js",
+      "title": "lists the signed-in customer orders from GET /api/orders",
+      "introduced": "c66abdc|2026-12-02"
+    },
+    {
+      "file": "frontend/src/api/orders.test.js",
+      "title": "loads one order detail for invoice navigation",
+      "introduced": "c66abdc|2026-12-02"
+    },
+    {
+      "file": "frontend/src/api/orders.test.js",
+      "title": "surfaces auth failures so the history page can send the user to login",
+      "introduced": "c66abdc|2026-12-02"
+    },
+    {
+      "file": "frontend/src/api/checkout.test.js",
+      "title": "posts checkout payloads with session credentials",
+      "introduced": "d6696af|2026-11-26"
+    },
+    {
+      "file": "frontend/src/api/checkout.test.js",
+      "title": "returns decline bodies without throwing",
+      "introduced": "d6696af|2026-11-26"
+    }
+  ]
+}

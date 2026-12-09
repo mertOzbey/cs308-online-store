@@ -11,8 +11,8 @@
         "stockQuantity": 10,
         "price": "59",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Benri Ocean Paper Soap, 20 Sheets",
@@ -22,8 +22,8 @@
         "stockQuantity": 12,
         "price": "59",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Eklips Horsehair Body Brush",
@@ -33,8 +33,8 @@
         "stockQuantity": 21,
         "price": "299",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Benri Goat Milk Shower Gel, 750 ml",
@@ -44,8 +44,8 @@
         "stockQuantity": 7,
         "price": "129",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Eklips Natural Oval Loofah Bath Scrubber",
@@ -55,8 +55,8 @@
         "stockQuantity": 13,
         "price": "239",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Eklips XL Bath Pouf, Assorted",
@@ -66,8 +66,8 @@
         "stockQuantity": 23,
         "price": "69",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Eklips Bath Poufs, 3-Pack",
@@ -77,8 +77,8 @@
         "stockQuantity": 25,
         "price": "119",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "The Bath Factory Liberty Shower Gel, 400 ml",
@@ -88,8 +88,8 @@
         "stockQuantity": 14,
         "price": "295",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Dove Pink Beauty Cream Bar Moisturizing Soap, 90 g",
@@ -99,8 +99,8 @@
         "stockQuantity": 11,
         "price": "79",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Dove Original Beauty Cream Bar Moisturizing Soap for Soft, Smooth Skin, 90 g",
@@ -110,8 +110,8 @@
         "stockQuantity": 24,
         "price": "79",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       }
     ]
   },
@@ -128,7 +128,7 @@
         "price": "3299",
         "salesCount": 0,
         "warrantyStatus": "2-year worldwide manufacturer warranty.",
-        "distributorInformation": "Not specified"
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Philips Series 5000 Facial Hair Remover, BRR454/00",
@@ -139,7 +139,7 @@
         "price": "1499",
         "salesCount": 0,
         "warrantyStatus": "2-year manufacturer warranty.",
-        "distributorInformation": "Not specified"
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Aprilla Wide Ceramic-Coated Hair Straightener, AHS-2033",
@@ -149,8 +149,8 @@
         "stockQuantity": 19,
         "price": "599",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Kiwi Gel Face Mask, KFM-8601",
@@ -160,8 +160,8 @@
         "stockQuantity": 12,
         "price": "349",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Kiwi Rechargeable Mini Hair Straightener, KHS-2000",
@@ -171,8 +171,8 @@
         "stockQuantity": 14,
         "price": "849",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Kiwi Rechargeable Cleansing, Hydrating and Firming Facial Device, KFM-2822",
@@ -182,8 +182,8 @@
         "stockQuantity": 24,
         "price": "659",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Philips Epilator, BRE247/05",
@@ -194,7 +194,7 @@
         "price": "2099",
         "salesCount": 0,
         "warrantyStatus": "2-year manufacturer warranty.",
-        "distributorInformation": "Not specified"
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Aprilla Hair Waver, AHS-2027",
@@ -204,8 +204,8 @@
         "stockQuantity": 15,
         "price": "749",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Aprilla Nail Care Set, ANC-6808",
@@ -215,8 +215,8 @@
         "stockQuantity": 12,
         "price": "359",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Aprilla Hair Straightener, AHS-2026, Assorted",
@@ -226,8 +226,8 @@
         "stockQuantity": 8,
         "price": "649",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       }
     ]
   },
@@ -243,8 +243,8 @@
         "stockQuantity": 11,
         "price": "126",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Eklips Sneaker Socks, 5-Pack",
@@ -254,8 +254,8 @@
         "stockQuantity": 8,
         "price": "249",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Eklips Black Bobby Pins, 24 Count",
@@ -265,8 +265,8 @@
         "stockQuantity": 18,
         "price": "49",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Eklips Black Bobby Pins, 60 Count",
@@ -276,8 +276,8 @@
         "stockQuantity": 16,
         "price": "79",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Eklips Black Hair Ties, 6-Pack",
@@ -287,8 +287,8 @@
         "stockQuantity": 6,
         "price": "49",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Linziclip Midi Matte Dark Pink Hair Clip",
@@ -298,8 +298,8 @@
         "stockQuantity": 13,
         "price": "350169",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Belizia Women's Sunglasses, BLZ 2701 020",
@@ -309,8 +309,8 @@
         "stockQuantity": 8,
         "price": "525209",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Penti Fit 15 Tights, Black 500/2",
@@ -320,8 +320,8 @@
         "stockQuantity": 14,
         "price": "280",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Penti Fit 15 Trouser Socks, Black 500/STD",
@@ -331,8 +331,8 @@
         "stockQuantity": 12,
         "price": "112",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Penti Fit 15 Trouser Socks, Nude 57/STD",
@@ -342,8 +342,8 @@
         "stockQuantity": 14,
         "price": "112",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       }
     ]
   },
@@ -359,8 +359,8 @@
         "stockQuantity": 13,
         "price": "338",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Rexona Shower Fresh Women's Roll-On Deodorant, 72-Hour Protection, 50 ml",
@@ -370,8 +370,8 @@
         "stockQuantity": 22,
         "price": "299",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Emotion Ocean Fresh Women's Deodorant, 150 ml",
@@ -381,8 +381,8 @@
         "stockQuantity": 17,
         "price": "239",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Rexona Clinical Protection Shower Clean Women's Deodorant Stick, 45 ml",
@@ -392,8 +392,8 @@
         "stockQuantity": 15,
         "price": "599",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Bee Beauty Vanilla Spice Body Mist, 200 ml",
@@ -403,8 +403,8 @@
         "stockQuantity": 18,
         "price": "259",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Bee Beauty Midnight Jasmine Body Mist, 200 ml",
@@ -414,8 +414,8 @@
         "stockQuantity": 19,
         "price": "259",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Bee Beauty Divine Times Women's Deodorant Spray, 150 ml",
@@ -425,8 +425,8 @@
         "stockQuantity": 15,
         "price": "149",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Rexona Clinical Protection Confidence Women's Deodorant Spray, 150 ml",
@@ -436,8 +436,8 @@
         "stockQuantity": 17,
         "price": "569",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Bee Beauty Japanese Cherry Blossom Cologne, 100 ml",
@@ -447,8 +447,8 @@
         "stockQuantity": 10,
         "price": "99",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Nivea Pearl & Beauty Women's Deodorant Spray, 150 ml",
@@ -458,8 +458,8 @@
         "stockQuantity": 11,
         "price": "379",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       }
     ]
   },
@@ -475,8 +475,8 @@
         "stockQuantity": 11,
         "price": "199",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Benri Mini Pocket Wet Wipes, 3-Pack",
@@ -486,8 +486,8 @@
         "stockQuantity": 13,
         "price": "42",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "M&M's Peanut Chocolate Candies, 45 g",
@@ -497,8 +497,8 @@
         "stockQuantity": 23,
         "price": "65",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Benri Pocket Wet Wipes, 15 Count",
@@ -508,8 +508,8 @@
         "stockQuantity": 18,
         "price": "19",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Life In Banana and Chocolate Protein Bar, 28 g",
@@ -519,8 +519,8 @@
         "stockQuantity": 5,
         "price": "69",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Wildfare Coconut-Coated Wafer Balls with Whole Almonds and Milk Filling, 30 g",
@@ -530,8 +530,8 @@
         "stockQuantity": 20,
         "price": "50",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Bref Power Aktiv Floral Toilet Rim Blocks, Twin Pack",
@@ -541,8 +541,8 @@
         "stockQuantity": 23,
         "price": "199",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Wildfare Taco-Seasoned Puffed Corn and Rice Cakes, 32 g",
@@ -552,8 +552,8 @@
         "stockQuantity": 9,
         "price": "97017",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Benri 3-Ply Pocket Tissues, 10 Count",
@@ -563,8 +563,8 @@
         "stockQuantity": 7,
         "price": "12",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Benri Small Trash Bags, 40 Count",
@@ -574,8 +574,8 @@
         "stockQuantity": 20,
         "price": "69",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       }
     ]
   },
@@ -591,8 +591,8 @@
         "stockQuantity": 9,
         "price": "337",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Morfose Ultra Strong Hairspray, 300 ml",
@@ -602,8 +602,8 @@
         "stockQuantity": 21,
         "price": "249",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Eklips Teasing Brush",
@@ -613,8 +613,8 @@
         "stockQuantity": 22,
         "price": "139",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Morfose Milk Therapy Hair Mousse, 200 ml",
@@ -624,8 +624,8 @@
         "stockQuantity": 10,
         "price": "289",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Bioblas Keratin and Collagen Hair Oil, 100 ml",
@@ -635,8 +635,8 @@
         "stockQuantity": 5,
         "price": "359",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Hyp Me Hair Styling Wax Stick, 35 g",
@@ -646,8 +646,8 @@
         "stockQuantity": 24,
         "price": "139",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Bee Beauty Biotin and Keratin Hair Mask, 300 ml",
@@ -657,8 +657,8 @@
         "stockQuantity": 24,
         "price": "229",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Bee Beauty Argan Hair Mask, 25 ml",
@@ -668,8 +668,8 @@
         "stockQuantity": 13,
         "price": "39",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Bee Beauty Keratin Hair Mask, 25 ml",
@@ -679,8 +679,8 @@
         "stockQuantity": 14,
         "price": "39",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Bee Beauty Argan Hair Oil, 75 ml",
@@ -690,8 +690,8 @@
         "stockQuantity": 10,
         "price": "229",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       }
     ]
   },
@@ -707,8 +707,8 @@
         "stockQuantity": 22,
         "price": "59",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Eklips Bouquet Aerosol Air Freshener, 300 ml",
@@ -718,8 +718,8 @@
         "stockQuantity": 18,
         "price": "105",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Eklips Cinnamon and Sandalwood Incense Sticks, 20 Count",
@@ -729,8 +729,8 @@
         "stockQuantity": 10,
         "price": "79",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Eklips Amber Incense Sticks, 20 Count",
@@ -740,8 +740,8 @@
         "stockQuantity": 11,
         "price": "79",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Yumoş Sakura Home and Fabric Spray for Hard-to-Wash Items, 450 ml",
@@ -751,8 +751,8 @@
         "stockQuantity": 25,
         "price": "379",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Eklips Boat-Shaped Incense Holder",
@@ -762,8 +762,8 @@
         "stockQuantity": 18,
         "price": "79",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Benri Medium Food Storage Bags, 30 Count",
@@ -773,8 +773,8 @@
         "stockQuantity": 19,
         "price": "46",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Benri Medium Food Storage Bags, 4 Packs of 30",
@@ -784,8 +784,8 @@
         "stockQuantity": 20,
         "price": "169",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Yumoş Jet Fresh Orchid Spray, 200 ml",
@@ -795,8 +795,8 @@
         "stockQuantity": 25,
         "price": "359",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Yumoş Jet Fresh Lily Spray, 200 ml",
@@ -806,8 +806,8 @@
         "stockQuantity": 8,
         "price": "359",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       }
     ]
   },
@@ -823,8 +823,8 @@
         "stockQuantity": 20,
         "price": "39",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Splat Professional White Plus Toothpaste, 100 ml",
@@ -834,8 +834,8 @@
         "stockQuantity": 9,
         "price": "283",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Splat Special Blackwood Toothpaste, 75 ml",
@@ -845,8 +845,8 @@
         "stockQuantity": 25,
         "price": "399",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Colgate Gentle Clean Soft Toothbrushes for Sensitive Teeth, 2 + 1 Pack",
@@ -856,8 +856,8 @@
         "stockQuantity": 21,
         "price": "198",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Colgate Max White Lasting White Whitening Toothpaste, 75 ml",
@@ -867,8 +867,8 @@
         "stockQuantity": 12,
         "price": "284",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Benri Clear Adhesive Bandages, 20 Count",
@@ -878,8 +878,8 @@
         "stockQuantity": 13,
         "price": "19",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Benri Dent Floss Picks, 50 Count",
@@ -889,8 +889,8 @@
         "stockQuantity": 17,
         "price": "79",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Benri Dent Floss Picks, 120 Count",
@@ -900,8 +900,8 @@
         "stockQuantity": 18,
         "price": "139",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Benri Dent Green Tongue Cleaner, 1 Count",
@@ -911,8 +911,8 @@
         "stockQuantity": 19,
         "price": "79",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Kotex Ultra Night Sanitary Pads, 16 Count, Value Pack",
@@ -922,8 +922,8 @@
         "stockQuantity": 19,
         "price": "384",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       }
     ]
   },
@@ -939,8 +939,8 @@
         "stockQuantity": 17,
         "price": "199",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Flormar Longer Than Ever Nourishing Lengthening Mascara, 001 Black",
@@ -950,8 +950,8 @@
         "stockQuantity": 25,
         "price": "749",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Maybelline New York Super Lock Brow Glue Clear Brow Mascara",
@@ -961,8 +961,8 @@
         "stockQuantity": 16,
         "price": "950",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "rom&nd Han All Fix Mascara, L03 Long Hazel",
@@ -972,8 +972,8 @@
         "stockQuantity": 19,
         "price": "649",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "L'Oréal Paris Lumi Glotion All-in-One Natural Glow Highlighter, 901 Fair Glow",
@@ -983,8 +983,8 @@
         "stockQuantity": 17,
         "price": "1048",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "L'Oréal Paris Infaillible 3-Second Makeup Setting Spray",
@@ -994,8 +994,8 @@
         "stockQuantity": 15,
         "price": "894",
         "salesCount": 3,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "SHEGLAM Color Bloom Blush, 006 Petal Talk",
@@ -1005,8 +1005,8 @@
         "stockQuantity": 5,
         "price": "502",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "LYKD Dewy Makeup Setting Spray",
@@ -1016,8 +1016,8 @@
         "stockQuantity": 22,
         "price": "259",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "wet n wild Mega Last Incognito Concealer, Light Beige",
@@ -1027,8 +1027,8 @@
         "stockQuantity": 24,
         "price": "459",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Emily Long Lasting Lip Pencil, 201",
@@ -1038,8 +1038,8 @@
         "stockQuantity": 21,
         "price": "129",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       }
     ]
   },
@@ -1055,8 +1055,8 @@
         "stockQuantity": 13,
         "price": "378",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Slazenger Activesport Green Men's Deodorant Spray, 150 ml",
@@ -1066,8 +1066,8 @@
         "stockQuantity": 11,
         "price": "399",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Slazenger Activesport Blue Men's Deodorant Spray, 150 ml",
@@ -1077,8 +1077,8 @@
         "stockQuantity": 12,
         "price": "399",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Axe Black Men's Deodorant Spray, 150 ml",
@@ -1088,8 +1088,8 @@
         "stockQuantity": 18,
         "price": "378",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Nivea Men Creme Moisturizer for Hands, Face and Body, 75 ml",
@@ -1099,8 +1099,8 @@
         "stockQuantity": 17,
         "price": "299",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Rexona Men Clinical Protection Active Fresh Deodorant Stick, 45 ml",
@@ -1110,8 +1110,8 @@
         "stockQuantity": 18,
         "price": "599",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Orien Aqua Shaving Foam, 200 ml",
@@ -1121,8 +1121,8 @@
         "stockQuantity": 22,
         "price": "109",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Orien Over Men's Deodorant Spray, 150 ml",
@@ -1132,8 +1132,8 @@
         "stockQuantity": 11,
         "price": "129",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Orien Random Men's Deodorant Spray, 150 ml",
@@ -1143,8 +1143,8 @@
         "stockQuantity": 12,
         "price": "129",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Orien Nature Men's Deodorant Spray, 150 ml",
@@ -1154,8 +1154,8 @@
         "stockQuantity": 15,
         "price": "129",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       }
     ]
   },
@@ -1171,8 +1171,8 @@
         "stockQuantity": 6,
         "price": "169",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Dalin Flower Garden Baby Cologne, 150 ml",
@@ -1182,7 +1182,7 @@
         "stockQuantity": 25,
         "price": "219",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
         "distributorInformation": "Kopaş Kozmetik Pazarlama ve Sanayi A.Ş. handles domestic distribution of its Dalin products, including the Flower Garden baby cologne, 150 ml (barcode 8690605065867). The Turkish Competition Board describes Kopaş’s in-house distribution, including the domestic perfumery channel. The exact listing identifies Kopaş for this variant."
       },
       {
@@ -1193,7 +1193,7 @@
         "stockQuantity": 20,
         "price": "279",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
         "distributorInformation": "ESFA Group is identified by Himalaya Wellness Turkey as its authorized distributor. The Turkish manufacturer catalog lists this 200 g variant."
       },
       {
@@ -1204,7 +1204,7 @@
         "stockQuantity": 13,
         "price": "89",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
         "distributorInformation": "Kopaş Kozmetik Pazarlama ve Sanayi A.Ş. handles domestic distribution of its Dalin products, including the baby oil, 50 ml (barcode 8690605048693). The Turkish Competition Board describes Kopaş’s in-house distribution, including the domestic perfumery channel. The exact listing identifies Kopaş for this variant."
       },
       {
@@ -1215,7 +1215,7 @@
         "stockQuantity": 12,
         "price": "150",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
         "distributorInformation": "Kopaş Kozmetik Pazarlama ve Sanayi A.Ş. handles domestic distribution of its Dalin products, including the Bıcı Bıcı baby cologne, 150 ml (barcode 8690605054366). The Turkish Competition Board describes Kopaş’s in-house distribution, including the domestic perfumery channel. The exact listing identifies Kopaş for this variant."
       },
       {
@@ -1226,7 +1226,7 @@
         "stockQuantity": 14,
         "price": "219",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
         "distributorInformation": "Kopaş Kozmetik Pazarlama ve Sanayi A.Ş. handles domestic distribution of its Dalin products, including the Sea Breeze baby cologne, 150 ml (barcode 8690605074821). The Turkish Competition Board describes Kopaş’s in-house distribution, including the domestic perfumery channel. The exact listing identifies Kopaş for this variant."
       },
       {
@@ -1237,8 +1237,8 @@
         "stockQuantity": 7,
         "price": "119",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Benri Baby Cotton Swabs, 60 Count",
@@ -1248,8 +1248,8 @@
         "stockQuantity": 12,
         "price": "79",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Benri Baby Wipes, 90 Count",
@@ -1259,8 +1259,8 @@
         "stockQuantity": 15,
         "price": "79",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Benri Baby Detangling Spray, 200 ml",
@@ -1270,8 +1270,8 @@
         "stockQuantity": 13,
         "price": "139",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       }
     ]
   },
@@ -1287,8 +1287,8 @@
         "stockQuantity": 6,
         "price": "60",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Benri Strengthening Acetone Nail Polish Remover with Pump, 450 ml",
@@ -1298,8 +1298,8 @@
         "stockQuantity": 21,
         "price": "219",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Eklips Latex-Free Makeup Sponge Set",
@@ -1309,8 +1309,8 @@
         "stockQuantity": 11,
         "price": "136",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Nascita Black Pro Eyelash Curler",
@@ -1320,8 +1320,8 @@
         "stockQuantity": 9,
         "price": "279",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Nascita Make Up Puff Makeup Sponge, S115",
@@ -1331,8 +1331,8 @@
         "stockQuantity": 8,
         "price": "99",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Nascita Make Up Puff Makeup Sponge, S114",
@@ -1342,8 +1342,8 @@
         "stockQuantity": 9,
         "price": "99",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Benri Organic Cotton Makeup Remover Pads, 80 + 20 Count",
@@ -1353,8 +1353,8 @@
         "stockQuantity": 20,
         "price": "72",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Benri Round Cotton Pads, 140 Count",
@@ -1364,8 +1364,8 @@
         "stockQuantity": 21,
         "price": "84",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Eklips Jewelry Organizer",
@@ -1375,8 +1375,8 @@
         "stockQuantity": 20,
         "price": "201",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Eklips Makeup Brush Set",
@@ -1386,8 +1386,8 @@
         "stockQuantity": 13,
         "price": "509",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       }
     ]
   },
@@ -1403,8 +1403,8 @@
         "stockQuantity": 8,
         "price": "377.5",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Maruderm Salicylic Acid and Tea Tree Oil Clay Mask, 100 ml",
@@ -1414,8 +1414,8 @@
         "stockQuantity": 5,
         "price": "595",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Gillette Simply Venus 3 Dragonfruit Disposable Razors, 3-Pack",
@@ -1425,8 +1425,8 @@
         "stockQuantity": 8,
         "price": "359",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Isntree Hyaluronic Acid Aqua Gel Cream, 100 ml",
@@ -1436,8 +1436,8 @@
         "stockQuantity": 17,
         "price": "1000",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "L'Oréal Paris Revitalift Filler Glassy Skin Moisturizing Face Cream, 50 ml",
@@ -1447,8 +1447,8 @@
         "stockQuantity": 11,
         "price": "959.5",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "The Purest Solutions Renewing Body Lotion for Skin Barrier Support, 210 ml",
@@ -1458,8 +1458,8 @@
         "stockQuantity": 6,
         "price": "699.5",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Bee Beauty Tiger Collagen Sheet Mask, 25 g",
@@ -1469,8 +1469,8 @@
         "stockQuantity": 9,
         "price": "35",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Lip Smacker Coca-Cola Lip Balm",
@@ -1480,8 +1480,8 @@
         "stockQuantity": 16,
         "price": "119",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Garnier Vitamin C Micellar Makeup Removing Cleansing Water, 400 ml",
@@ -1491,8 +1491,8 @@
         "stockQuantity": 16,
         "price": "420",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Sesu Hair Bleaching Cream, 35 g + 18 g",
@@ -1502,8 +1502,8 @@
         "stockQuantity": 5,
         "price": "180",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       }
     ]
   },
@@ -1519,8 +1519,8 @@
         "stockQuantity": 10,
         "price": "874.5",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Bee Beauty Hypoallergenic Sun Milk for Children and Babies SPF 50+, 100 ml",
@@ -1530,8 +1530,8 @@
         "stockQuantity": 17,
         "price": "228",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Maruderm Pink Tone-Evening Face Sunscreen SPF 50+, 50 ml",
@@ -1541,8 +1541,8 @@
         "stockQuantity": 5,
         "price": "559",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Isntree Hyaluronic Acid Watery Sun Gel SPF 50 PA++++, 50 ml",
@@ -1552,8 +1552,8 @@
         "stockQuantity": 5,
         "price": "1000",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "SKIN1004 Madagascar Centella Hyalu-Cica Water-Based Sunscreen SPF 50+ PA++++, 50 ml",
@@ -1563,7 +1563,7 @@
         "stockQuantity": 18,
         "price": "1080",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
         "distributorInformation": "Limonian lists this 50 ml Hyalu-Cica Water-Fit Sun Serum SPF 50+ PA++++ and identifies itself as SKIN1004’s official distributor in Turkey."
       },
       {
@@ -1574,8 +1574,8 @@
         "stockQuantity": 19,
         "price": "1080",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "SKIN1004 Madagascar Centella Tone-Brightening Sunscreen SPF 50+ PA++++, 50 ml",
@@ -1585,7 +1585,7 @@
         "stockQuantity": 20,
         "price": "1080",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
         "distributorInformation": "Limonian lists this 50 ml Madagascar Centella Tone Brightening Tone-Up Sunscreen and identifies itself as SKIN1004’s official distributor in Turkey."
       },
       {
@@ -1596,8 +1596,8 @@
         "stockQuantity": 18,
         "price": "1500",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "L'Oréal Paris Revitalift Clinical Daily High UV Protection Face Sunscreen SPF 50+, 50 ml",
@@ -1607,8 +1607,8 @@
         "stockQuantity": 10,
         "price": "899.5",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       },
       {
         "name": "Benri High Protection Sun Spray for Children and Babies SPF 50, 150 ml",
@@ -1618,8 +1618,8 @@
         "stockQuantity": 5,
         "price": "75.5",
         "salesCount": 0,
-        "warrantyStatus": "Not specified",
-        "distributorInformation": "Not specified"
+        "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+        "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
       }
     ]
   }

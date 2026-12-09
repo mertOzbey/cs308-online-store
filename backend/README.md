@@ -376,3 +376,18 @@ Missing database configuration fails the suite rather than skipping it.
 Prepared with AI assistance. Bedirhan must review and understand the code and
 design decisions before submission/demo. Passing automated tests does not
 replace that review. No Jira card is marked Done by this contribution.
+
+
+## Academic demo metadata provenance
+
+The project owner approved the explicitly fictional Sulina policy documented in
+[docs/catalog-demo-policy.md](../docs/catalog-demo-policy.md). The current
+140-product seed contains 10 source-backed metadata fields and 270 values visibly
+prefixed DEMO. They do not claim real manufacturer warranty or brand authorization.
+
+Existing stores use the same metadata dry-run/apply command documented above;
+the seed remains insert-only. The command preserves manual conflicts and all
+non-metadata fields. Its unresolved list concerns unpopulated display fields;
+researchUnresolved separately preserves the original real-source gaps, and
+provenance reports verified/demo/unresolved field counts. Research nulls never
+become verified values just because a demo policy supplies display data.

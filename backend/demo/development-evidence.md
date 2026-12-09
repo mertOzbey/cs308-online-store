@@ -84,3 +84,27 @@ This supplies five concrete reports today; it does not establish that five
 reports were filed when the defects were originally found. One concerns test
 infrastructure. Teaching staff still determine timing/quality eligibility.
 Requirement-9 data gaps remain open. No fix date or report date was backdated.
+
+
+## Owner-approved demo metadata completion - 9 December 2026
+
+After the historical audit, the project owner explicitly approved clearly labelled
+fictional Sulina guarantee and supply data for the academic store. See
+[the policy](../../docs/catalog-demo-policy.md).
+
+All 140 products now have populated warranty and distributor display fields:
+10 source-backed fields are unchanged and 270 fields explicitly start with DEMO.
+The research files retain their original null values, source URLs, checked dates
+and reasons. Each unresolved field opts into sulina-academic-demo-v1 separately.
+The synchronization report distinguishes display unresolved from researchUnresolved.
+
+This completes display-data coverage under the approved simulation scope, not
+real-world distributor/warranty verification. The original 137/133 source gaps
+remain in metadata-gaps.csv with their demo-coverage status. Teacher acceptance
+of the disclosed policy and retrospective bug reports is not asserted.
+
+Fresh installs receive the complete catalog through the existing seed. Existing
+installs must run db:sync-catalog-metadata --dry-run, then --apply, without resetting
+the database. Stock, price, product IDs, sales counts and purchase snapshots are
+protected. The additional catalog browser check verifies all 140 product detail
+API responses and visible demo labels on desktop/mobile.

@@ -27,11 +27,13 @@ test('fresh seed and safe upgrade of an existing catalog, including detail API a
   const fresh = sync();
   assert.equal(fresh.mode, 'dry-run');
   assert.equal(fresh.examined, 140);
-  assert.equal(fresh.currentFields, 10);
+  assert.equal(fresh.currentFields, 280);
+  assert.deepEqual(fresh.provenance, { verified: 10, demo: 270, unresolved: 0 });
   assert.equal(fresh.changes.length, 0);
-  assert.equal(fresh.unresolved.length, 140);
+  assert.equal(fresh.unresolved.length, 0);
+  assert.equal(fresh.researchUnresolved.length, 140);
   for (const [field, count] of [['warrantyStatus', 137], ['distributorInformation', 133]]) {
-    assert.equal(fresh.unresolved.filter(row => row.fields.includes(field)).length, count);
+    assert.equal(fresh.researchUnresolved.filter(row => row.fields.includes(field)).length, count);
   }
   // Simulate the old seed and subsequent edits by the store.
   await db.product.updateMany({ data: { warrantyStatus: unknown, distributorInformation: unknown } });
@@ -49,25 +51,31 @@ test('fresh seed and safe upgrade of an existing catalog, including detail API a
     } } }, include: { items: true } });
 
   const preview = sync('--dry-run');
-  assert.equal(preview.changes.length, 8);
+  assert.equal(preview.changes.length, 276);
   assert.equal(preview.appliedFields, 0);
   assert.deepEqual(preview.missingSerials, [warranties[2].serialNumber]);
-  assert.deepEqual(preview.conflicts, [{ ...where(warranties[1]), field: 'warrantyStatus',
-    existing: manual, researched: warranties[1].warrantyStatus }]);
+  assert.equal(preview.conflicts.length, 2);
+  assert.ok(preview.conflicts.some(conflict => conflict.serialNumber === warranties[1].serialNumber &&
+    conflict.field === 'warrantyStatus' && conflict.existing === manual));
+  assert.ok(preview.conflicts.some(conflict => conflict.serialNumber === warranties[0].serialNumber &&
+    conflict.field === 'distributorInformation' && conflict.existing === 'Shop entry'));
   assert.deepEqual(await db.product.findUnique({ where: where(warranties[0]) }), product);
 
-  // The second eligible update fails after the warranty update in the same transaction.
+  // Fail in batch B after earlier batch-A updates, proving rollback of the entire transaction.
   const schema = new URL(url).searchParams.get('schema');
   assert.match(schema, /^cs308_test_[a-f0-9]+$/);
   const table = '"' + schema + '"."Product"';
+  const failureSerial = distributors[0].serialNumber;
+  assert.match(failureSerial, /^SUL-GR-[0-9]+$/);
   await db.$executeRawUnsafe('ALTER TABLE ' + table +
-    ' ADD CONSTRAINT simulate_failure CHECK ("distributorInformation" IN (\'Not specified\', \'Shop entry\'))');
+    ' ADD CONSTRAINT simulate_failure CHECK ("serialNumber" <> ' +
+    "'" + failureSerial + "'" + ' OR "distributorInformation" IN (\'Not specified\', \'Shop entry\'))');
   assert.throws(() => sync('--apply'), /simulate_failure/);
   assert.deepEqual(sync().changes, preview.changes);
   await db.$executeRawUnsafe('ALTER TABLE ' + table + ' DROP CONSTRAINT simulate_failure');
 
   const applied = sync('--apply');
-  assert.equal(applied.appliedFields, 8);
+  assert.equal(applied.appliedFields, 276);
   assert.deepEqual(applied.changes, preview.changes);
   assert.deepEqual(await db.product.findUnique({ where: where(warranties[0]) }),
     { ...product, warrantyStatus: warranties[0].warrantyStatus });
@@ -75,7 +83,7 @@ test('fresh seed and safe upgrade of an existing catalog, including detail API a
   assert.equal(await db.product.count(), 139);
   assert.deepEqual(await db.order.findUnique({ where: { id: order.id }, include: { items: true } }), order);
   const repeated = sync('--apply');
-  assert.equal(repeated.currentFields, 8);
+  assert.equal(repeated.currentFields, 276);
   assert.equal(repeated.appliedFields, 0);
   assert.deepEqual(repeated.conflicts, preview.conflicts);
   assert.deepEqual(repeated.missingSerials, preview.missingSerials);
@@ -83,10 +91,12 @@ test('fresh seed and safe upgrade of an existing catalog, including detail API a
   const server = createTestApp(db).listen(0, '127.0.0.1');
   t.after(() => new Promise(resolve => server.close(resolve)));
   await once(server, 'listening');
-  for (const [row, field] of [[warranties[0], 'warrantyStatus'], [distributors[0], 'distributorInformation']]) {
+  for (const [row, field] of [[warranties[0], 'warrantyStatus'], [distributors[0], 'distributorInformation'], [rows[0], 'warrantyStatus'], [rows[0], 'distributorInformation']]) {
     const { id } = await db.product.findUniqueOrThrow({ where: where(row) });
     const response = await fetch('http://127.0.0.1:' + server.address().port + '/api/products/' + id);
     assert.equal(response.status, 200);
-    assert.equal((await response.json())[field], row[field]);
+    const body = await response.json();
+    if (row[field] === null) assert.ok(body[field].startsWith('DEMO - '));
+    else assert.equal(body[field], row[field]);
   }
 });

@@ -1,0 +1,11 @@
+{
+  "id": "sulina-academic-demo-v1",
+  "approvedAt": "2026-12-09",
+  "approvedBy": "Project owner",
+  "scope": "Academic store simulation only. No real manufacturer warranty or authorized brand distribution relationship is asserted.",
+  "documentation": "docs/catalog-demo-policy.md",
+  "values": {
+    "warrantyStatus": "DEMO - Sulina store guarantee: 30-day defect replacement coverage. Academic simulation only; not a manufacturer warranty.",
+    "distributorInformation": "DEMO - Sulina Demo Supply, Istanbul, Turkey. Fictional course-project supplier; not an authorized brand distributor."
+  }
+}

@@ -89,6 +89,30 @@ test('Progress demo: customer order history, delivery status and invoice in the 
     await expectStatus('Processing', 'processing');
     assert.equal(await shop.locator('.order-card').count(), 1);
 
+    run.step = 'invoice link opens the matching PDF';
+    await entry.getByRole('link', { name: 'View invoice' }).click();
+    await shop.waitForURL(new RegExp('/orders/' + order.orderId + '/invoice$'));
+    await shop.getByRole('heading', { name: order.invoiceNumber }).waitFor();
+    const pdfPath = '/api/invoices/' + encodeURIComponent(order.invoiceNumber) + '/pdf';
+    const [popup, pdfResponse] = await Promise.all([
+      shop.waitForEvent('popup'),
+      context.waitForEvent('response', { predicate: r => r.url() === origin + pdfPath }),
+      shop.getByRole('link', { name: 'View PDF invoice' }).click(),
+    ]);
+    assert.equal(pdfResponse.status(), 200);
+    assert.match(pdfResponse.headers()['content-type'], /^application\/pdf/);
+    const reader = getDocument({ data: new Uint8Array(await pdfResponse.body()) });
+    try {
+      const pdf = await reader.promise;
+      const text = (await (await pdf.getPage(1)).getTextContent()).items.map(i => i.str).join(' ');
+      for (const value of [order.invoiceNumber, lamp.name, order.total + ' TRY']) {
+        assert.ok(text.includes(value), 'Missing invoice PDF value: ' + value);
+      }
+    } finally {
+      await reader.destroy();
+    }
+    await popup.close();
+
     t.diagnostic(JSON.stringify({ ...run, result: 'PASS' }));
   } catch (cause) {
     throw new Error(JSON.stringify({ ...run, result: 'FAIL' }), { cause });

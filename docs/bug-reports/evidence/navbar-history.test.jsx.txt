@@ -1,0 +1,17 @@
+// @vitest-environment jsdom
+
+import {afterEach,it,expect,vi} from 'vitest'
+import {render,screen,cleanup} from '@testing-library/react'
+import {MemoryRouter} from 'react-router-dom'
+import OldNavbar from './components/.historical-Navbar.jsx'
+import Navbar from './components/Navbar.jsx'
+import ProductListPage from './pages/ProductListPage.jsx'
+afterEach(()=>{cleanup();vi.unstubAllGlobals()})
+for(const [label,Component,count] of [['historical',OldNavbar,2],['fixed',Navbar,1]]) {
+ it(label+' product listing has '+count+' search boxes',async()=>{
+  vi.stubGlobal('fetch',vi.fn(async()=>({ok:true,json:async()=>[]})))
+  render(<MemoryRouter initialEntries={['/products']}><Component/><ProductListPage/></MemoryRouter>)
+  await screen.findByText('No products yet.')
+  expect(screen.getAllByRole('searchbox')).toHaveLength(count)
+ })
+}

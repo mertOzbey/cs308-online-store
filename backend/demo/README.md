@@ -37,9 +37,9 @@ and total from its PDF. It needs no mail credentials, shared inbox or external r
 2. Approval creates the buyer's order, reduces stock, increments sales, clears
    the cart and opens the matching invoice. The registered buyer receives its PDF.
 3. The manager advances that order from processing through in-transit to delivered.
-   Customer history is checked via the session's real `GET /api/orders` because
-   the baseline frontend has no customer history list route. Other customer and
-   manager interactions in the purchase and review flow use the built React UI.
+   The same buyer's actual /orders screen shows each status. The dedicated
+   order-history.test.js also checks dates, totals, PDF access, mobile layout and
+   account switching against the real API and database.
 4. The delivered buyer rates the lamp and comments. Four stars appear immediately.
    The public comments API stays empty until the manager approves the comment.
    The published text then appears on the product page with the same rating.
@@ -60,3 +60,14 @@ Every run prints its Git HEAD, step, purchase order ID and race winner order ID.
 A failure exits nonzero and includes the assertion or browser error as its cause.
 IDs apply only to that run's disposable schema. Test a clean commit to make the
 printed revision sufficient to reproduce the result.
+
+## Current integrated rehearsal
+
+See [rehearsal.md](rehearsal.md) for the SCRUM-117 run, metadata gaps and course
+evidence. The current purchase scenario also covers category filtering,
+name/description search, price/popularity sorting, out-of-stock restrictions and
+the nine product fields. Fictional fixture metadata does not resolve real-catalog
+research gaps.
+
+Ordinary tests use isolated SMTP only. An explicitly opted-in real-mail command
+is documented in rehearsal.md and is outside automatic test discovery.

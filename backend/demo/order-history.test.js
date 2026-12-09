@@ -143,6 +143,28 @@ test('Progress demo: customer order history, delivery status and invoice in the 
     assert.deepEqual(overflow.clipped, []);
     await shop.setViewportSize({ width: 1280, height: 800 });
 
+    run.step = 'account switch shows only the second customer';
+    await signOut(shop);
+    await shop.goto('/orders');
+    await shop.waitForURL(/\/login$/);
+    await signIn(shop, rival);
+    await shop.waitForURL(/\/orders$/);
+    await empty(shop).waitFor();
+    assert.equal(await shop.getByTestId('order-' + order.orderId).count(), 0);
+    assert.deepEqual(await (await shop.request.get('/api/orders')).json(), []);
+
+    run.step = 'second customer cannot open the first invoice directly';
+    await shop.goto('/orders/' + order.orderId + '/invoice');
+    await shop.getByRole('heading', { name: 'Invoice unavailable' }).waitFor();
+    assert.equal(await shop.getByText(order.invoiceNumber).count(), 0);
+    for (const path of ['/api/orders/' + order.orderId, '/api/invoices/' + encodeURIComponent(order.invoiceNumber), pdfPath]) {
+      assert.equal((await shop.request.get(path)).status(), 404, path);
+    }
+
+    run.step = 'isolated mailbox';
+    assert.equal(inbox.length, 1);
+    assert.equal(inbox[0].to.value[0].address, buyer.email);
+    assert.ok(inbox.every(mail => mail.to.value.every(to => to.address.endsWith('@example.test'))));
     t.diagnostic(JSON.stringify({ ...run, result: 'PASS' }));
   } catch (cause) {
     throw new Error(JSON.stringify({ ...run, result: 'FAIL' }), { cause });

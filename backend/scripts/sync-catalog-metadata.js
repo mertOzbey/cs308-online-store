@@ -1,6 +1,7 @@
 import catalog from '../prisma/store-catalog.json' with { type: 'json' };
 import batchA from '../prisma/catalog-metadata/batch-a.json' with { type: 'json' };
 import batchB from '../prisma/catalog-metadata/batch-b.json' with { type: 'json' };
+import { resolveCatalogField, validateDemoReference } from './catalog-metadata-policy.js';
 import { prisma } from '../src/db.js';
 
 const fields = ['warrantyStatus', 'distributorInformation'];
@@ -27,15 +28,16 @@ function validateResearch() {
       const product = expected.get(serial);
       if (!product || seen.has(serial)) throw new Error('Unexpected or duplicate serial: ' + serial);
       seen.add(serial);
+      validateDemoReference(row);
       for (const key of fields) {
-        const value = row[key];
-        if (value === null) {
-          if (!row.unresolvedReason?.trim()) throw new Error('Missing research explanation: ' + serial);
-          continue;
+        if (row[key] === null && !row.unresolvedReason?.trim()) {
+          throw new Error('Missing research explanation: ' + serial);
         }
+        const { value, provenance } = resolveCatalogField(row, key);
+        if (value === null) continue;
         if (typeof value !== 'string' || !value.trim() || value === placeholder ||
-            product[key] !== value || !row.sourceUrls?.length ||
-            !row.sourceUrls.every(url => ['https:', 'http:'].includes(new URL(url).protocol))) {
+            product[key] !== value || (provenance === 'verified' && (!row.sourceUrls?.length ||
+            !row.sourceUrls.every(url => ['https:', 'http:'].includes(new URL(url).protocol))))) {
           throw new Error('Invalid or inconsistent research for ' + serial + ' ' + key);
         }
       }
@@ -51,13 +53,17 @@ async function sync(tx, apply) {
   });
   const bySerial = new Map(products.map(product => [product.serialNumber, product]));
   const report = { mode: apply ? 'apply' : 'dry-run', examined: rows.length, currentFields: 0,
-    appliedFields: 0, changes: [], conflicts: [], missingSerials: [], unresolved: [] };
+    appliedFields: 0, changes: [], conflicts: [], missingSerials: [], unresolved: [],
+    researchUnresolved: [], provenance: { verified: 0, demo: 0, unresolved: 0 } };
 
   for (const row of rows) {
     const { serialNumber } = row;
     const product = bySerial.get(serialNumber);
-    const unresolved = fields.filter(key => row[key] === null);
+    const researchUnresolved = fields.filter(key => row[key] === null);
+    if (researchUnresolved.length) report.researchUnresolved.push({ serialNumber, fields: researchUnresolved });
+    const unresolved = fields.filter(key => resolveCatalogField(row, key).value === null);
     if (unresolved.length) report.unresolved.push({ serialNumber, fields: unresolved });
+    for (const key of fields) report.provenance[resolveCatalogField(row, key).provenance]++;
     if (!product) {
       report.missingSerials.push(serialNumber);
       continue;
@@ -65,7 +71,7 @@ async function sync(tx, apply) {
     const data = {};
     const where = { serialNumber, updatedAt: product.updatedAt };
     for (const field of fields) {
-      const desired = row[field];
+      const { value: desired } = resolveCatalogField(row, field);
       if (desired === null) continue;
       if (product[field] === desired) {
         report.currentFields++;

@@ -126,6 +126,23 @@ test('Progress demo: customer order history, delivery status and invoice in the 
     await shop.reload();
     await expectStatus('Delivered', 'delivered');
 
+    run.step = 'history card fits a mobile viewport';
+    await shop.setViewportSize({ width: 360, height: 800 });
+    await shop.reload();
+    await expectStatus('Delivered', 'delivered');
+    const overflow = await shop.evaluate(() => {
+      const width = document.documentElement.clientWidth;
+      const cards = [...document.querySelectorAll('.order-card, .order-card *')];
+      return {
+        page: document.documentElement.scrollWidth - width,
+        clipped: cards.filter(el => el.getBoundingClientRect().right > width + 0.5)
+          .map(el => el.className || el.tagName),
+      };
+    });
+    assert.ok(overflow.page <= 0, 'Order history scrolls sideways on mobile: ' + overflow.page + 'px');
+    assert.deepEqual(overflow.clipped, []);
+    await shop.setViewportSize({ width: 1280, height: 800 });
+
     t.diagnostic(JSON.stringify({ ...run, result: 'PASS' }));
   } catch (cause) {
     throw new Error(JSON.stringify({ ...run, result: 'FAIL' }), { cause });

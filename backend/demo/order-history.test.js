@@ -113,6 +113,19 @@ test('Progress demo: customer order history, delivery status and invoice in the 
     }
     await popup.close();
 
+    run.step = 'manager advances delivery, customer sees each status';
+    await admin.goto('/admin/deliveries');
+    await signIn(admin, manager);
+    const delivery = admin.getByTestId('delivery-' + order.orderId);
+    await delivery.getByRole('button', { name: 'Mark in transit' }).click();
+    await delivery.getByText('In transit', { exact: true }).waitFor();
+    await shop.goto('/orders');
+    await expectStatus('In transit', 'in-transit');
+    await delivery.getByRole('button', { name: 'Mark delivered' }).click();
+    await delivery.getByText('Delivered', { exact: true }).waitFor();
+    await shop.reload();
+    await expectStatus('Delivered', 'delivered');
+
     t.diagnostic(JSON.stringify({ ...run, result: 'PASS' }));
   } catch (cause) {
     throw new Error(JSON.stringify({ ...run, result: 'FAIL' }), { cause });

@@ -101,7 +101,15 @@ test('Progress demo: customer order history, delivery status and invoice in the 
     ]);
     assert.equal(pdfResponse.status(), 200);
     assert.match(pdfResponse.headers()['content-type'], /^application\/pdf/);
-    const reader = getDocument({ data: new Uint8Array(await pdfResponse.body()) });
+    // Chromium's native PDF viewer may expose its HTML wrapper as the navigation
+    // response body. Fetch the same invoice with the customer's session to parse
+    // the actual PDF bytes, while retaining the browser link checks above.
+    const pdfDownload = await context.request.get(pdfPath);
+    assert.equal(pdfDownload.status(), 200);
+    assert.match(pdfDownload.headers()['content-type'], /^application\/pdf/);
+    const pdfBytes = await pdfDownload.body();
+    assert.equal(pdfBytes.subarray(0, 5).toString(), '%PDF-');
+    const reader = getDocument({ data: new Uint8Array(pdfBytes) });
     try {
       const pdf = await reader.promise;
       const text = (await (await pdf.getPage(1)).getTextContent()).items.map(i => i.str).join(' ');

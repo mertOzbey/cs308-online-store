@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { useCart } from './useCart.js';
-import { GUEST_CART_STORAGE_KEY } from '../utils/cartStorage.js';
+import { GUEST_CART_STORAGE_KEY, loadAccountCart } from '../utils/cartStorage.js';
 
 const product = { id: 1, name: 'Lipstick', stockQuantity: 10 };
 function reply(valid, reason = null, availableQuantity = 10) {
@@ -117,6 +117,50 @@ it('clears the guest cart after a confirmed order without calling the stock API'
   expect(result.current.count).toBe(0);
   expect(localStorage.getItem(GUEST_CART_STORAGE_KEY)).toBeNull();
   expect(result.current.message).toContain('successful order');
+});
+
+it('does not restore signed-out cart items when an earlier stock request finishes', async () => {
+  fetch.mockResolvedValueOnce(reply(true));
+  const { result } = renderHook(() => useCart());
+  await act(() => result.current.addItem(product));
+  act(() => result.current.switchAccount(1));
+  let finish;
+  fetch.mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
+  let request;
+  act(() => { request = result.current.updateQuantity(1, 3); });
+  act(() => result.current.switchAccount(null));
+  expect(result.current.busy).toBe(false);
+  expect(localStorage.getItem(GUEST_CART_STORAGE_KEY)).toBeNull();
+  await act(async () => { finish(reply(true)); await request; });
+  expect(result.current.count).toBe(0);
+  expect(result.current.message).toBe('');
+  expect(localStorage.getItem(GUEST_CART_STORAGE_KEY)).toBeNull();
+  expect(loadAccountCart(1)[0].quantity).toBe(1);
+});
+
+it('keeps account carts separate and merges new guest items only once on login', async () => {
+  fetch.mockResolvedValue(reply(true));
+  const { result } = renderHook(() => useCart());
+  await act(() => result.current.addItem(product));
+  act(() => result.current.switchAccount(1));
+  act(() => result.current.switchAccount(null));
+  expect(result.current.count).toBe(0);
+  act(() => result.current.switchAccount(2));
+  expect(result.current.count).toBe(0);
+  await act(() => result.current.addItem({ ...product, id: 2, name: 'Mascara' }));
+  act(() => result.current.switchAccount(null));
+  await act(() => result.current.addItem(product));
+  act(() => result.current.switchAccount(1));
+  expect(result.current.items.map(item => item.product.id)).toEqual([1]);
+  expect(result.current.count).toBe(2);
+  act(() => result.current.switchAccount(1));
+  expect(result.current.count).toBe(2);
+  act(() => result.current.switchAccount(2));
+  expect(result.current.items.map(item => item.product.id)).toEqual([2]);
+  act(() => result.current.clearCart());
+  expect(loadAccountCart(2)).toEqual([]);
+  act(() => result.current.switchAccount(1));
+  expect(result.current.count).toBe(2);
 });
 
 it('can fix two shortages one at a time while retaining warnings for the other item', async () => {

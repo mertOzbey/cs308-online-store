@@ -1,6 +1,6 @@
 import { FavoritesLayout } from './components/Favorites.jsx'
 import FavoritesPage from './pages/FavoritesPage.jsx'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Navigate, Route, Routes, useNavigate, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
@@ -110,13 +110,16 @@ function InvoiceRoute({ account }) {
 function App() {
   const cart = useCart()
   const [account, setAccount] = useState(undefined)
+  const authRevision = useRef(0)
 
   useEffect(() => {
     const controller = new AbortController()
+    const startedAt = authRevision.current
     getAccount(controller.signal)
       .catch(() => null)
       .then((user) => {
-        if (!controller.signal.aborted) {
+        if (!controller.signal.aborted && startedAt === authRevision.current) {
+          cart.switchAccount(user?.id ?? null)
           setAccount((current) => current === undefined ? user : current)
         }
       })
@@ -125,7 +128,15 @@ function App() {
 
   async function handleSignOut() {
     await signOut()
+    authRevision.current++
+    cart.switchAccount(null)
     setAccount(null)
+  }
+
+  function handleLogin(user) {
+    authRevision.current++
+    cart.switchAccount(user.id)
+    setAccount(user)
   }
 
   return (
@@ -162,7 +173,7 @@ function App() {
             path="/admin/moderation"
             element={<ProductManagerRoute account={account}><AdminModerationPage key={account?.id} /></ProductManagerRoute>}
           />
-          <Route path="/login" element={<LoginPage onLogin={setAccount} returnTo={cart.count > 0 ? '/cart' : '/products'} />} />
+          <Route path="/login" element={<LoginPage onLogin={handleLogin} returnTo={cart.count > 0 ? '/cart' : '/products'} />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/about" element={<Placeholder title="About" />} />
           <Route path="/contact" element={<Placeholder title="Contact" />} />

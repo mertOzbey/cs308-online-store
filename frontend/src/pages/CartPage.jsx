@@ -27,7 +27,9 @@ export default function CartPage({ cart, account }) {
   return (
     <section aria-busy={cart.busy}>
       <h1>Cart</h1>
-      <p>Your guest cart is saved in this browser (local storage). Availability is checked with the store when you add or change items.</p>
+      <p>{signedIn
+        ? 'Your cart will be available when you sign back in on this browser.'
+        : 'Your guest cart will be carried over when you sign in.'} Availability is checked when you add or change items.</p>
       {cart.message && <p role="status">{cart.message}</p>}
       {cart.items.length === 0 ? <p>Your cart is empty. <Link to="/products">Browse products</Link></p> : (
         <>

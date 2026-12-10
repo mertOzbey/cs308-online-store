@@ -11,9 +11,9 @@ function isValidCartItem(entry) {
     && entry.quantity >= 1;
 }
 
-export function loadGuestCart() {
+function loadCart(key) {
   try {
-    const raw = localStorage.getItem(GUEST_CART_STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -23,14 +23,19 @@ export function loadGuestCart() {
   }
 }
 
-export function saveGuestCart(items) {
+function saveCart(key, items) {
   try {
     if (!Array.isArray(items) || items.length === 0) {
-      localStorage.removeItem(GUEST_CART_STORAGE_KEY);
+      localStorage.removeItem(key);
       return;
     }
-    localStorage.setItem(GUEST_CART_STORAGE_KEY, JSON.stringify(items));
+    localStorage.setItem(key, JSON.stringify(items));
   } catch {
     // Ignore quota / private-mode failures; in-memory cart still works.
   }
 }
+
+export const loadGuestCart = () => loadCart(GUEST_CART_STORAGE_KEY);
+export const saveGuestCart = items => saveCart(GUEST_CART_STORAGE_KEY, items);
+export const loadAccountCart = customerId => loadCart(`sulina.accountCart.${customerId}`);
+export const saveAccountCart = (customerId, items) => saveCart(`sulina.accountCart.${customerId}`, items);

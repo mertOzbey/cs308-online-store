@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { validateCart } from '../api/cart.js';
-import { loadGuestCart, saveGuestCart } from '../utils/cartStorage.js';
+import { loadGuestCart, saveGuestCart, loadAccountCart, saveAccountCart } from '../utils/cartStorage.js';
 
 function stockMessage(result, items) {
   return result.items.filter((item) => item.reason).map((item) => {
@@ -12,23 +12,54 @@ function stockMessage(result, items) {
 }
 
 export function useCart() {
-  const [items, setItems] = useState(() => loadGuestCart());
+  const [items, renderItems] = useState(() => loadGuestCart());
+  const currentItems = useRef(items);
+  const owner = useRef(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   // The ref also blocks a second event before React renders the disabled controls.
   const pending = useRef(false);
+  const revision = useRef(0);
 
-  useEffect(() => {
-    saveGuestCart(items);
-  }, [items]);
+  function setItems(next) {
+    const value = typeof next === 'function' ? next(currentItems.current) : next;
+    currentItems.current = value;
+    if (owner.current === null) saveGuestCart(value);
+    else saveAccountCart(owner.current, value);
+    renderItems(value);
+  }
+
+  function switchAccount(customerId = null) {
+    if (owner.current === customerId) return;
+    let next = customerId === null ? loadGuestCart() : loadAccountCart(customerId);
+    if (customerId !== null && owner.current === null) {
+      const merged = new Map(next.map(item => [item.product.id, item]));
+      for (const item of currentItems.current) {
+        const previous = merged.get(item.product.id);
+        const quantity = (previous?.quantity ?? 0) + item.quantity;
+        merged.set(item.product.id, { ...item,
+          quantity: Number.isSafeInteger(quantity) ? quantity : Number.MAX_SAFE_INTEGER });
+      }
+      next = [...merged.values()];
+      saveGuestCart([]);
+    }
+    revision.current++;
+    pending.current = false;
+    setBusy(false);
+    setMessage('');
+    owner.current = customerId;
+    setItems(next);
+  }
 
   async function check(proposedItems, successMessage, save = false, correctionProductId = null) {
     if (pending.current) return false;
+    const startedAt = revision.current;
     pending.current = true;
     setBusy(true);
     setMessage('Checking stock…');
     try {
       const result = await validateCart(proposedItems);
+      if (startedAt !== revision.current) return false;
       if (!result.valid) {
         // Let users fix one shortage at a time without accepting an invalid target quantity.
         const correctionAccepted = correctionProductId !== null && result.items.some((item) =>
@@ -41,11 +72,14 @@ export function useCart() {
       setMessage(successMessage);
       return true;
     } catch {
+      if (startedAt !== revision.current) return false;
       setMessage('Stock could not be checked. Please try again.');
       return false;
     } finally {
-      pending.current = false;
-      setBusy(false);
+      if (startedAt === revision.current) {
+        pending.current = false;
+        setBusy(false);
+      }
     }
   }
 
@@ -73,13 +107,16 @@ export function useCart() {
     setMessage('Item removed. Check stock again after changing your cart.');
   }
 
-  function clearCart() {
-    if (pending.current) return;
+  function clearCart(nextMessage = 'Cart cleared after a successful order.') {
+    // A stock response from before sign-out must not restore the previous cart.
+    revision.current++;
+    pending.current = false;
+    setBusy(false);
     setItems([]);
-    setMessage('Cart cleared after a successful order.');
+    setMessage(nextMessage);
   }
 
-  return { items, busy, message, addItem, updateQuantity, removeItem, clearCart,
+  return { items, busy, message, addItem, updateQuantity, removeItem, clearCart, switchAccount,
     checkStock: () => check(items, 'All cart items are currently in stock. Stock is not reserved.'),
     count: items.reduce((total, item) => total + item.quantity, 0) };
 }

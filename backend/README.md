@@ -65,6 +65,23 @@ npm test
 migrations on a new database. On later runs it adds only missing categories
 and serial numbers, preserving existing prices, stock and sales counts.
 
+### Refresh product descriptions
+
+The 140 catalog descriptions match `descriptions_sulina_updated.docx` supplied
+on 11 December 2026. New databases receive these descriptions through the seed.
+To update an existing database, run from `backend/`:
+
+```sh
+npm run db:sync-catalog-descriptions -- --dry-run
+npm run db:sync-catalog-descriptions -- --apply
+```
+
+The default is a read-only preview. The command matches all 140 products by
+serial number and checks their names before writing. Missing products or name
+mismatches abort the update. Apply replaces only descriptions in one transaction,
+preserving all other product fields and order history. Repeating apply skips
+descriptions that already match. A database reset is not required.
+
 ### Refresh warranty and distributor information
 
 Fresh seeds include the reviewed values. For an existing catalog, run the following

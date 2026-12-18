@@ -1,0 +1,31 @@
+.profile-page {
+  width: min(100% - 2rem, 42rem);
+  margin: clamp(1.5rem, 5vw, 4rem) auto;
+  padding: clamp(1rem, 5vw, 2.5rem);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.profile-page__eyebrow {
+  color: var(--color-plum);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.profile-page__details {
+  margin: 1.5rem 0 0;
+}
+
+.profile-page__details > div {
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.profile-page__details dd {
+  margin: 0.25rem 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}

@@ -129,6 +129,11 @@ function Navbar({ cartItemCount = 0, account, onSignOut }) {
                 </NavLink>
               </li>
             )}
+            {account?.role === 'CUSTOMER' && (
+              <li className="nav-item">
+                <NavLink to="/profile" className="nav-link px-3" onClick={closeMenu}>My profile</NavLink>
+              </li>
+            )}
           </ul>
 
           {!isProductList && (

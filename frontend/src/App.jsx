@@ -19,29 +19,10 @@ import { LoginPage, RegisterPage } from './pages/AuthPage.jsx'
 import { useCart } from './hooks/useCart.js'
 import { getAccount, signOut } from './api/auth.js'
 import { submitCheckout } from './api/checkout.js'
+import RoleRoute from './components/RoleRoute.jsx'
 
 function ProductManagerRoute({ account, children }) {
-  const location = useLocation()
-
-  if (account === undefined) {
-    return <p role="status">Checking your session…</p>
-  }
-
-  if (!account) {
-    return (
-      <Navigate
-        to="/login"
-        replace
-        state={{ returnTo: location.pathname }}
-      />
-    )
-  }
-
-  if (account.role !== 'PRODUCT_MANAGER') {
-    return <Navigate to="/" replace />
-  }
-
-  return children
+  return <RoleRoute account={account} roles={['PRODUCT_MANAGER']} forbiddenTo="/">{children}</RoleRoute>
 }
 
 function CheckoutRoute({ account, cart }) {
@@ -55,14 +36,16 @@ function CheckoutRoute({ account, cart }) {
   }
 
   return (
-    <CheckoutPage
-      cart={cart}
-      submitCheckout={submitCheckout}
-      onSuccess={(orderId) => {
-        cart.clearCart()
-        navigate(`/orders/${orderId}/invoice`, { replace: true })
-      }}
-    />
+    <RoleRoute account={account} roles={['CUSTOMER']}>
+      <CheckoutPage
+        cart={cart}
+        submitCheckout={submitCheckout}
+        onSuccess={(orderId) => {
+          cart.clearCart()
+          navigate(`/orders/${orderId}/invoice`, { replace: true })
+        }}
+      />
+    </RoleRoute>
   )
 }
 

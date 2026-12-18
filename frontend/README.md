@@ -23,6 +23,15 @@ App runs at `http://localhost:5173`.
 
 ## Scripts
 
+SCRUM-54 adds `components/RoleRoute.jsx` for role-specific screens. Pass the
+session-backed `account` and an explicit `roles` array. Undefined accounts render
+a loading state; guests go to login with their path/query preserved; disallowed
+roles see an access message. Product manager pages use this shared boundary and
+checkout requires CUSTOMER. Backend authorization remains mandatory; the UI
+guard does not grant API access. Sales/support workspaces are separate features.
+Existing product-manager routes retain their home redirect for disallowed roles;
+other callers can use the default access message or pass `forbiddenTo`.
+
 | Command           | Description              |
 |-------------------|--------------------------|
 | `npm run dev`     | Start Vite dev server    |

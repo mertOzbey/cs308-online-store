@@ -62,6 +62,17 @@ function register(body, origin = config.allowedOrigins[0]) {
   });
 }
 
+test('query and header staff claims cannot change the public registration role', async () => {
+  const response = await fetch(base + '/api/auth/register?role=SALES_MANAGER', {
+    method: 'POST', headers: { Origin: config.allowedOrigins[0],
+      'Content-Type': 'application/json', 'X-User-Role': 'SUPPORT_AGENT' },
+    body: JSON.stringify(registration()),
+  });
+  assert.equal(response.status, 201);
+  assert.equal(createdData.role, 'CUSTOMER');
+  assert.equal((await response.json()).user.role, 'CUSTOMER');
+});
+
 test('registration creates a customer with an Argon2id hash and returns only the safe profile', async () => {
   const request = registration();
   const response = await register(request);

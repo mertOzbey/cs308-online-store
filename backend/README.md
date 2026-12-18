@@ -40,6 +40,48 @@ This contribution configures PostgreSQL and Prisma, and defines the Product and
 Category models. Express setup (SCRUM-68) and GET Products (SCRUM-71) belong to
 other team members.
 
+## Provision staff accounts (SCRUM-54)
+
+Public registration always creates CUSTOMER accounts. Staff provisioning is an
+operator-only CLI, not a public API. From `backend/`, use PowerShell:
+
+```powershell
+$env:STAFF_ROLE = 'SALES_MANAGER'
+$env:STAFF_EMAIL = 'sales@example.test'
+npm.cmd run staff:create
+Remove-Item Env:STAFF_ROLE, Env:STAFF_EMAIL
+```
+
+Repeat with `PRODUCT_MANAGER` or `SUPPORT_AGENT` and a distinct email. The command
+generates a random password and displays it once, only after a successful create.
+Keep it private. Alternatively supply `STAFF_PASSWORD` securely through the
+process environment, then remove that variable; it is never echoed. The shared
+password policy requires at least 12 characters and at most 1024 UTF-8 bytes.
+Avoid putting actual passwords in command history or committed files.
+
+Repeating the command preserves the existing password and profile. An email
+belonging to another role is rejected; this command never promotes customers or
+changes existing roles. Concurrent attempts rely on the database's unique email
+constraint. Inputs are validated and passwords use the existing Argon2id helper.
+Provisioning does not issue a session or send email. No migration/reset is needed.
+
+`npm.cmd run admin:create` remains compatible with `ADMIN_EMAIL` and
+`ADMIN_PASSWORD`, including its existing default email, and only provisions
+PRODUCT_MANAGER. Never use the default email as a production credential policy.
+
+Backend role authorization reads the current persisted user on every request.
+Role changes take effect for existing sessions on the next request. Public
+registration cannot select staff roles. Checkout is CUSTOMER-only; catalog
+management and deliveries are PRODUCT_MANAGER-only; the existing price endpoint
+is SALES_MANAGER-only. Support features are not implemented by this task.
+
+Focused checks (requires the separate configured `*_test` database for integration):
+
+```powershell
+node --test test/staffAccounts.test.js test/authRoutes.test.js
+node --test --test-concurrency=1 test/staffProvisioningIntegration.test.js test/authorization.test.js test/checkoutRoute.test.js
+```
+
 ## Run locally
 
 Prerequisites: Node.js 24.11 or newer on the **24.x** release line, npm, and

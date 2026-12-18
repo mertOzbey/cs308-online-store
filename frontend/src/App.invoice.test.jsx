@@ -16,6 +16,7 @@ const customer = {
   id: 1,
   name: 'Ada Example',
   email: 'ada@example.test',
+  role: 'CUSTOMER',
 }
 
 const invoice = {

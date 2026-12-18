@@ -15,7 +15,7 @@ const product = {
   stockQuantity: 5,
   category: { id: 1, name: 'Home' },
 }
-const user = { id: 42, name: 'Demo Customer', email: 'customer@example.test' }
+const user = { id: 42, name: 'Demo Customer', email: 'customer@example.test', role: 'CUSTOMER' }
 const { approved, declined, stockConflict } = fixtures.cases
 
 beforeEach(() => localStorage.clear())

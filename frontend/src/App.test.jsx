@@ -55,7 +55,7 @@ it('links a homepage category to its matching catalog filter', async () => {
 });
 
 it('retains the guest cart on login, hides it on logout and restores it on login and reload', async () => {
-  const user = { id: 1, name: 'Ada Example', email: 'ada@example.test' };
+  const user = { id: 1, name: 'Ada Example', email: 'ada@example.test', role: 'CUSTOMER' };
   let active = null;
   vi.stubGlobal('fetch', vi.fn(async (url) => {
     if (url === '/api/auth/me') return { ok: Boolean(active), status: active ? 200 : 401, json: async () => ({ user: active }) };

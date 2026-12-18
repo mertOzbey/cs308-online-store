@@ -1,0 +1,185 @@
+.sales-pricing {
+  max-width: 1000px;
+  margin: 32px auto;
+  padding: 24px;
+  color: var(--color-text);
+}
+
+.sales-pricing__eyebrow {
+  color: var(--color-burgundy);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.sales-pricing h1 {
+  font-family: var(--font-heading);
+  font-size: clamp(2.2rem, 4vw, 3rem);
+  margin-bottom: 12px;
+}
+
+.sales-pricing__intro {
+  color: var(--color-text-muted);
+  margin-bottom: 28px;
+  max-width: 42rem;
+}
+
+.sales-pricing__notice,
+.sales-pricing__error {
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+}
+
+.sales-pricing__notice {
+  background: #edf7ef;
+  color: #245c36;
+}
+
+.sales-pricing__error {
+  background: #fdebec;
+  color: #8a1f2b;
+}
+
+.sales-pricing__empty {
+  border: 1px dashed var(--color-border);
+  border-radius: 12px;
+  padding: 28px;
+  color: var(--color-text-muted);
+}
+
+.sales-pricing__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.sales-pricing__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sales-pricing__search {
+  flex: 1 1 220px;
+}
+
+.sales-pricing__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sales-price-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.sales-price-card[data-state='awaiting_price'] {
+  border-left: 4px solid var(--color-burgundy);
+  background: #fbf4f6;
+}
+
+.sales-price-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.sales-price-card__header h2 {
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+  margin: 0 0 4px;
+}
+
+.sales-price-card__meta {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.sales-price-card__state {
+  align-self: flex-start;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: #edf7ef;
+  color: #245c36;
+}
+
+.sales-price-card__state[data-state='awaiting_price'] {
+  background: #f4e8ec;
+  color: var(--color-burgundy);
+}
+
+.sales-price-card__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin: 0 0 16px;
+}
+
+.sales-price-card__facts dt {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.sales-price-card__facts dd {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.sales-price-card__form label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.sales-price-card__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.sales-price-card__controls .form-control {
+  flex: 1 1 160px;
+  max-width: 240px;
+}
+
+.sales-price-card__controls .btn[disabled] {
+  cursor: wait;
+}
+
+.sales-price-card__error {
+  color: #8a1f2b;
+  font-size: 0.9rem;
+  margin: 8px 0 0;
+}
+
+@media (max-width: 575px) {
+  .sales-pricing {
+    margin: 16px auto;
+    padding: 16px;
+  }
+
+  .sales-price-card__controls .form-control {
+    max-width: none;
+  }
+
+  .sales-price-card__controls .btn {
+    width: 100%;
+  }
+}

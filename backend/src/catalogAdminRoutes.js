@@ -9,6 +9,12 @@ import { invoiceOrderInclude } from './invoiceData.js';
 const textFields = ['name', 'model', 'serialNumber', 'description', 'warrantyStatus', 'distributorInformation'];
 const validStock = value => Number.isInteger(value) && value >= 0 && value <= 2147483647;
 const validText = value => typeof value === 'string' && value.trim() && value.length <= 1000 && !value.includes('\0');
+// Decimal(12,2) TRY amounts as strings; zero is only valid as the unpriced placeholder.
+const validAmount = value => typeof value === 'string' && /^\d{1,10}(\.\d{1,2})?$/.test(value);
+const validPrice = value => validAmount(value) && /[1-9]/.test(value);
+const PRICEABLE_STATES = ['awaiting_price', 'listed'];
+const pricingSelect = { id: true, name: true, model: true, serialNumber: true, price: true,
+  stockQuantity: true, listingState: true, category: { select: { name: true } } };
 
 export function createCatalogAdminRouter(db, config) {
   const router = Router();
@@ -21,15 +27,34 @@ export function createCatalogAdminRouter(db, config) {
     next();
   });
 
+  // Sales managers see only what they can price, never removed inventory or PM-only details.
+  router.get('/pricing', requireRoles('SALES_MANAGER'), async (_req, res) => {
+    res.json(await db.product.findMany({ where: { listingState: { in: PRICEABLE_STATES } },
+      select: pricingSelect, orderBy: [{ listingState: 'asc' }, { name: 'asc' }, { id: 'asc' }] }));
+  });
+
   // Newly added inventory stays private until a sales manager sets its first price.
+  // previousPrice is the price the editor saw, so concurrent edits fail instead of overwriting.
   router.put('/products/:id/price', requireRoles('SALES_MANAGER'), async (req, res) => {
-    const price = req.body?.price;
-    if (typeof price !== 'string' || !/^\d{1,10}(\.\d{1,2})?$/.test(price) || Number(price) <= 0) {
-      return res.status(400).json({ error: 'Enter a positive price in TRY.' });
+    const body = req.body ?? {};
+    const { price, previousPrice } = body;
+    if (typeof body !== 'object' || Object.keys(body).some(key => !['price', 'previousPrice'].includes(key)) ||
+        !validPrice(price)) {
+      return res.status(400).json({ error: 'Enter a positive price in TRY with at most two decimal places.' });
     }
-    await db.product.update({ where: { id: res.locals.id, listingState: { not: 'removed' } },
-      data: { price, listingState: 'listed' } });
-    res.sendStatus(204);
+    if (!validAmount(previousPrice)) {
+      return res.status(400).json({ error: 'Refresh the product list and try again.' });
+    }
+    const where = { id: res.locals.id, listingState: { in: PRICEABLE_STATES }, price: previousPrice };
+    const result = await db.product.updateMany({ where, data: { price, listingState: 'listed' } });
+    const current = await db.product.findUnique({ where: { id: res.locals.id }, select: pricingSelect });
+    if (result.count) return res.json(current);
+    if (!current) return res.status(404).json({ error: 'Product not found.' });
+    if (current.listingState === 'removed') {
+      return res.status(409).json({ error: 'This product was removed and cannot be priced.', code: 'PRODUCT_REMOVED' });
+    }
+    res.status(409).json({ error: 'Another manager changed this price. Review the current price and try again.',
+      code: 'PRICE_CONFLICT', product: current });
   });
 
   router.use(requireRoles('PRODUCT_MANAGER'));

@@ -15,6 +15,7 @@ import OrdersPage from './pages/OrdersPage.jsx'
 import AdminCatalogPage from './pages/AdminCatalogPage.jsx'
 import AdminDeliveriesPage from './pages/AdminDeliveriesPage.jsx'
 import AdminModerationPage from './pages/AdminModerationPage.jsx'
+import SalesPricingPage from './pages/SalesPricingPage.jsx'
 import { LoginPage, RegisterPage } from './pages/AuthPage.jsx'
 import { useCart } from './hooks/useCart.js'
 import { getAccount, signOut } from './api/auth.js'
@@ -23,6 +24,10 @@ import RoleRoute from './components/RoleRoute.jsx'
 
 function ProductManagerRoute({ account, children }) {
   return <RoleRoute account={account} roles={['PRODUCT_MANAGER']} forbiddenTo="/">{children}</RoleRoute>
+}
+
+function SalesManagerRoute({ account, children }) {
+  return <RoleRoute account={account} roles={['SALES_MANAGER']} forbiddenTo="/">{children}</RoleRoute>
 }
 
 function CheckoutRoute({ account, cart }) {
@@ -155,6 +160,10 @@ function App() {
           <Route
             path="/admin/moderation"
             element={<ProductManagerRoute account={account}><AdminModerationPage key={account?.id} /></ProductManagerRoute>}
+          />
+          <Route
+            path="/sales"
+            element={<SalesManagerRoute account={account}><SalesPricingPage key={account?.id} /></SalesManagerRoute>}
           />
           <Route path="/login" element={<LoginPage onLogin={handleLogin} returnTo={cart.count > 0 ? '/cart' : '/products'} />} />
           <Route path="/register" element={<RegisterPage />} />

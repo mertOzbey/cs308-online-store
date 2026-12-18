@@ -72,8 +72,8 @@ PRODUCT_MANAGER. Never use the default email as a production credential policy.
 Backend role authorization reads the current persisted user on every request.
 Role changes take effect for existing sessions on the next request. Public
 registration cannot select staff roles. Checkout is CUSTOMER-only; catalog
-management and deliveries are PRODUCT_MANAGER-only; the existing price endpoint
-is SALES_MANAGER-only. Support features are not implemented by this task.
+management and deliveries are PRODUCT_MANAGER-only; pricing (`/sales`, see
+"Sales pricing API") is SALES_MANAGER-only. Support features are not implemented by this task.
 
 Focused checks (requires the separate configured `*_test` database for integration):
 
@@ -339,6 +339,37 @@ Contract notes recorded while integrating with SCRUM-94 and SCRUM-97:
 
 `test/moderationRoutes.test.js` runs against PostgreSQL with real sessions, comments
 created through the SCRUM-97 endpoint and every role.
+
+## Sales pricing API (SCRUM-37)
+
+Implemented in `src/catalogAdminRoutes.js` under `/api/admin/catalog`. Both routes
+run `requireAuth` (session plus trusted `Origin` for writes) and then
+`requireRoles('SALES_MANAGER')`. Anonymous requests get 401; customers, product
+managers and support agents get 403. Responses are sent with `Cache-Control: no-store`.
+
+| Method and path | Result |
+| --- | --- |
+| `GET /api/admin/catalog/pricing` | `listed` and `awaiting_price` products, awaiting first: `[{ id, name, model, serialNumber, price, stockQuantity, listingState, category: { name } }]` |
+| `PUT /api/admin/catalog/products/:id/price` | Body `{ "price": "149.90", "previousPrice": "0.00" }`; 200 with the updated product |
+
+- `price` is a positive TRY string with at most 10 integer digits and two decimals
+  (`Decimal(12,2)`). Numbers, zero, negatives, exponents, commas, spaces and extra
+  body keys answer 400. Amounts stay strings end to end; no floating point is used.
+- `previousPrice` is the price the editor saw (`"0.00"` for a product awaiting its
+  first price). The update is conditional on it, so a stale or concurrent edit answers
+  409 `PRICE_CONFLICT` with the current product instead of overwriting it.
+- The first valid price moves `awaiting_price` to `listed`, so the storefront,
+  cart validation and checkout immediately use it. A `removed` product answers 409
+  `PRODUCT_REMOVED` and is never republished. Unknown ids answer 404.
+- Only `price` and `listingState` change. Stock, sales count, category and other
+  fields are untouched. Orders keep `OrderItem.unitPrice` and invoices are built from
+  that snapshot, so past orders and PDFs keep the price that was paid.
+- Sales managers cannot list the product manager inventory, create or remove
+  products, change stock or manage categories; those routes stay PRODUCT_MANAGER-only.
+  Discounts, revenue reports and refunds are not part of this endpoint.
+
+`test/salesPricingRoutes.test.js` runs against PostgreSQL with every role, invalid
+input, removed products, concurrent edits, checkout and invoice snapshots.
 
 ## Invoice email demo (SCRUM-96)
 

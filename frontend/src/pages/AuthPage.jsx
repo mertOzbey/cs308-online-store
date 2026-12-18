@@ -75,7 +75,10 @@ function AuthPage({ mode, onLogin, returnTo }) {
       } else {
         const user = await signIn(credentials)
         onLogin(user)
-        navigate(user.role === 'PRODUCT_MANAGER' && !returnTo.startsWith('/admin/') ? '/admin' : returnTo, { replace: true })
+        let destination = returnTo
+        if (user.role === 'PRODUCT_MANAGER' && !returnTo.startsWith('/admin/')) destination = '/admin'
+        if (user.role === 'SALES_MANAGER') destination = '/sales'
+        navigate(destination, { replace: true })
       }
     } catch (error) {
       setMessage(error.message)

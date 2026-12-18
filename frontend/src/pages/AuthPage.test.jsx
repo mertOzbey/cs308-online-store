@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import '@testing-library/jest-dom/vitest'
 import { LoginPage, RegisterPage } from './AuthPage.jsx'
 
@@ -37,6 +37,23 @@ it('rejects registration when the passwords differ', () => {
   fireEvent.click(screen.getByRole('button', { name: /Create account/i }))
   expect(screen.getByText('Passwords do not match.')).toBeInTheDocument()
   expect(fetchSpy).not.toHaveBeenCalled()
+})
+
+it('sends sales managers to the pricing page after sign in', async () => {
+  const user = { id: 21, name: 'Sam Sales', email: 'sales@example.test', role: 'SALES_MANAGER' }
+  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ user }) })))
+  const onLogin = vi.fn()
+  render(<MemoryRouter initialEntries={['/login']}>
+    <Routes>
+      <Route path="/login" element={<LoginPage onLogin={onLogin} returnTo="/products" />} />
+      <Route path="/sales" element={<p>Pricing page</p>} />
+    </Routes>
+  </MemoryRouter>)
+  fireEvent.change(screen.getByLabelText('Email address'), { target: { value: user.email } })
+  fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'Isolated test password' } })
+  fireEvent.click(screen.getByRole('button', { name: /Sign in/i }))
+  expect(await screen.findByText('Pricing page')).toBeInTheDocument()
+  expect(onLogin).toHaveBeenCalledWith(user)
 })
 
 it('toggles login password visibility', () => {

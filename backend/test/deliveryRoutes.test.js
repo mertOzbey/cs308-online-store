@@ -250,8 +250,9 @@ test('product manager controls inventory while sales controls publication', asyn
   const productPath = path + '/products/' + id;
   const categoryPath = path + '/categories/' + categoryId;
   assert.equal((await request('GET', '/api/products/' + id)).status, 404);
-  assert.equal((await request('PUT', productPath + '/price', manager, { price: '19.95' })).status, 403);
-  assert.equal((await request('PUT', productPath + '/price', sales, { price: '19.95' })).status, 204);
+  const firstPrice = { price: '19.95', previousPrice: '0.00' };
+  assert.equal((await request('PUT', productPath + '/price', manager, firstPrice)).status, 403);
+  assert.equal((await request('PUT', productPath + '/price', sales, firstPrice)).status, 200);
   assert.equal((await request('GET', '/api/products/' + id)).status, 200);
   assert.equal((await request('PATCH', productPath + '/stock', manager, { stockQuantity: 9, previousQuantity: 5 })).status, 204);
   assert.equal((await request('PATCH', productPath + '/stock', manager, { stockQuantity: 2, previousQuantity: 5 })).status, 409);

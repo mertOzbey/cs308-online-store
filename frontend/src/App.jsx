@@ -12,6 +12,7 @@ import CartPage from './pages/CartPage.jsx'
 import CheckoutPage from './pages/CheckoutPage.jsx'
 import InvoicePage from './pages/InvoicePage.jsx'
 import OrdersPage from './pages/OrdersPage.jsx'
+import ProfilePage, { ProfileNotice } from './pages/ProfilePage.jsx'
 import AdminCatalogPage from './pages/AdminCatalogPage.jsx'
 import AdminDeliveriesPage from './pages/AdminDeliveriesPage.jsx'
 import AdminModerationPage from './pages/AdminModerationPage.jsx'
@@ -98,32 +99,54 @@ function InvoiceRoute({ account }) {
 function App() {
   const cart = useCart()
   const [account, setAccount] = useState(undefined)
+  const [accountCheckFailed, setAccountCheckFailed] = useState(false)
+  const [accountCheckAttempt, setAccountCheckAttempt] = useState(0)
+  const [signingOut, setSigningOut] = useState(false)
   const authRevision = useRef(0)
 
   useEffect(() => {
     const controller = new AbortController()
     const startedAt = authRevision.current
+    const isCurrent = () => !controller.signal.aborted && startedAt === authRevision.current
     getAccount(controller.signal)
-      .catch(() => null)
       .then((user) => {
-        if (!controller.signal.aborted && startedAt === authRevision.current) {
+        if (isCurrent()) {
           cart.switchAccount(user?.id ?? null)
-          setAccount((current) => current === undefined ? user : current)
+          setAccount(user)
         }
       })
+      .catch(() => {
+        if (!isCurrent()) return
+        // Existing routes retain their guest fallback; profile can offer a retry.
+        cart.switchAccount(null)
+        setAccount(null)
+        setAccountCheckFailed(true)
+      })
     return () => controller.abort()
-  }, [])
+  }, [accountCheckAttempt])
+
+  function retryAccountCheck() {
+    setAccountCheckFailed(false)
+    setAccount(undefined)
+    setAccountCheckAttempt((value) => value + 1)
+  }
 
   async function handleSignOut() {
-    await signOut()
-    authRevision.current++
-    cart.switchAccount(null)
-    setAccount(null)
+    setSigningOut(true)
+    try {
+      await signOut()
+      authRevision.current++
+      cart.switchAccount(null)
+      setAccount(null)
+    } finally {
+      setSigningOut(false)
+    }
   }
 
   function handleLogin(user) {
     authRevision.current++
     cart.switchAccount(user.id)
+    setAccountCheckFailed(false)
     setAccount(user)
   }
 
@@ -152,6 +175,14 @@ function App() {
           <Route path="/cart"  element={<CartPage cart={cart} account={account} />} />
           <Route path="/checkout" element={<CheckoutRoute account={account} cart={cart} />} />
           <Route path="/orders" element={<OrdersRoute account={account} />} />
+          <Route path="/profile" element={
+            signingOut ? <ProfileNotice message="Signing out…" /> :
+            accountCheckFailed ? <ProfileNotice onRetry={retryAccountCheck} /> :
+            account === undefined ? <ProfileNotice message="Checking your session…" /> :
+            <RoleRoute account={account} roles={['CUSTOMER']}>
+              <ProfilePage key={account?.id} accountId={account?.id} />
+            </RoleRoute>
+          } />
           <Route path="/orders/:orderId/invoice" element={<InvoiceRoute account={account} />} />
           <Route
             path="/admin/deliveries"

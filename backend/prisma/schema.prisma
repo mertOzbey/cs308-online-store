@@ -95,6 +95,7 @@ enum OrderStatus {
   processing
   in_transit @map("in-transit")
   delivered
+  cancelled
 }
 
 model Order {
@@ -109,13 +110,35 @@ model Order {
   purchasedAt     DateTime              @default(now()) @db.Timestamptz(3)
   updatedAt       DateTime              @updatedAt @db.Timestamptz(3)
   status          OrderStatus           @default(processing)
+  cancelledAt     DateTime?             @db.Timestamptz(3)
   currency        String                @default("TRY") @db.VarChar(3)
   total           Decimal               @db.Decimal(24, 2)
   items           OrderItem[]
   invoiceEmail    InvoiceEmailDelivery?
+  settlements     MockSettlement[]
 
   @@unique([customerId, idempotencyKey])
   @@index([customerId, purchasedAt(sort: Desc), id(sort: Desc)])
+}
+
+enum MockSettlementKind {
+  CANCEL_VOID
+  RETURN_REFUND
+}
+
+model MockSettlement {
+  id              Int                @id @default(autoincrement())
+  orderId         Int
+  order           Order              @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  kind            MockSettlementKind
+  operationKey    String             @unique
+  returnRequestId Int?               @unique
+  amount          Decimal            @db.Decimal(24, 2)
+  currency        String             @default("TRY") @db.VarChar(3)
+  mockReference   String             @unique
+  confirmedAt     DateTime           @default(now()) @db.Timestamptz(3)
+
+  @@index([orderId])
 }
 
 enum InvoiceEmailStatus {

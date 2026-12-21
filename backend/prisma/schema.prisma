@@ -73,12 +73,47 @@ model Product {
   createdAt              DateTime @default(now())
   updatedAt              DateTime @updatedAt
 
-  favorites  Favorite[]
-  orderItems OrderItem[]
-  ratings    Rating[]
-  comments   Comment[]
+  favorites     Favorite[]
+  orderItems    OrderItem[]
+  ratings       Rating[]
+  comments      Comment[]
+  campaignItems CampaignItem[]
 
   @@index([categoryId])
+}
+
+enum CampaignState {
+  active
+  ended
+}
+
+/// A sales discount over listed products (SCRUM-38). Product.price holds the price checkout charges.
+model Campaign {
+  id             Int            @id @default(autoincrement())
+  idempotencyKey String         @unique @db.Uuid
+  /// Percentage from 1.00 to 99.99.
+  rate           Decimal        @db.Decimal(5, 2)
+  state          CampaignState  @default(active)
+  createdAt      DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime       @updatedAt @db.Timestamptz(3)
+  endedAt        DateTime?      @db.Timestamptz(3)
+  items          CampaignItem[]
+}
+
+/// The migration adds a partial unique index so a product has at most one item with a null endedAt.
+model CampaignItem {
+  campaignId      Int
+  campaign        Campaign  @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+  productId       Int
+  product         Product   @relation(fields: [productId], references: [id], onDelete: Restrict)
+  basePrice       Decimal   @db.Decimal(12, 2)
+  discountedPrice Decimal   @db.Decimal(12, 2)
+  endedAt         DateTime? @db.Timestamptz(3)
+  /// Null while active; false when the price had changed and was left untouched at the end.
+  restored        Boolean?
+
+  @@id([campaignId, productId])
+  @@index([productId])
 }
 
 model Favorite {

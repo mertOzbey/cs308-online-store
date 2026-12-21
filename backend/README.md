@@ -371,6 +371,19 @@ managers and support agents get 403. Responses are sent with `Cache-Control: no-
 `test/salesPricingRoutes.test.js` runs against PostgreSQL with every role, invalid
 input, removed products, concurrent edits, checkout and invoice snapshots.
 
+## Sales invoice API (SCRUM-40)
+
+Implemented in `src/salesInvoiceRoutes.js` under `/api/sales/invoices`, SALES_MANAGER
+only (401 for guests, 403 for other roles, `Cache-Control: no-store`):
+
+- `GET /api/sales/invoices?from=YYYY-MM-DD&to=YYYY-MM-DD&page=1&limit=25` lists every
+  customer's invoices for inclusive Europe/Istanbul days, newest first.
+- `GET /api/sales/invoices/:invoiceNumber` returns the purchase-snapshot invoice.
+- `GET /api/sales/invoices/:invoiceNumber/pdf` renders that invoice as a PDF.
+
+The day-to-UTC conversion is the reusable `src/localDateRange.js`. The full contract,
+limits and error codes are in [`docs/scrum-40-sales-invoices.md`](../docs/scrum-40-sales-invoices.md).
+
 ## Invoice email demo (SCRUM-96)
 
 Invoice mail is a post-checkout side effect. The order, item snapshots, stock

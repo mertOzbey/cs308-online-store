@@ -154,6 +154,7 @@ model Order {
 
   @@unique([customerId, idempotencyKey])
   @@index([customerId, purchasedAt(sort: Desc), id(sort: Desc)])
+  @@index([purchasedAt(sort: Desc), id(sort: Desc)])
 }
 
 enum MockSettlementKind {

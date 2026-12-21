@@ -10,6 +10,7 @@ import { createCheckoutRouter } from './checkoutRoutes.js';
 import { createModerationRouter } from './moderationRoutes.js';
 import { createOrderHistoryRouter } from './orderHistoryRoutes.js';
 import { createReviewRouter } from './reviewRoutes.js';
+import { createSalesInvoiceRouter } from './salesInvoiceRoutes.js';
 import { createConfiguredInvoiceEmailService } from './smtpConfig.js';
 
 export function createApp(prisma, {
@@ -26,6 +27,7 @@ export function createApp(prisma, {
     invoiceEmail: invoiceEmailService,
   }));
   app.use('/api/moderation', createModerationRouter(prisma, authConfig));
+  app.use('/api/sales/invoices', createSalesInvoiceRouter(prisma, authConfig));
   app.use('/api', createReviewRouter(prisma, authConfig));
   app.use('/api', createOrderHistoryRouter(prisma, authConfig, {
     invoiceEmail: invoiceEmailService,

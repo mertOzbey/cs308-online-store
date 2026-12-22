@@ -69,7 +69,7 @@ export default function AdminDeliveriesPage() {
       <p className="admin-deliveries__eyebrow">PRODUCT MANAGER</p>
       <h1 id="admin-deliveries-title">Deliveries</h1>
       <p className="admin-deliveries__intro">
-        Advance each paid order through processing, in transit, and delivered.
+        Advance active orders through processing, in transit, and delivered.
         Status only changes after the server confirms the update.
       </p>
 
@@ -95,6 +95,10 @@ export default function AdminDeliveriesPage() {
       {actionError && (
         <div className="admin-deliveries__error" role="alert">
           {actionError}
+          <button type="button" className="btn btn-outline-secondary ms-2"
+            onClick={() => setAttempt((value) => value + 1)}>
+            Refresh deliveries
+          </button>
         </div>
       )}
 

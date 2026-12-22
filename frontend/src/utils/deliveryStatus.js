@@ -3,6 +3,7 @@ export const DELIVERY_STATUSES = Object.freeze([
   'processing',
   'in-transit',
   'delivered',
+  'cancelled',
 ])
 
 export function nextDeliveryStatus(status) {
@@ -15,6 +16,7 @@ export function deliveryStatusLabel(status) {
   if (status === 'in-transit') return 'In transit'
   if (status === 'processing') return 'Processing'
   if (status === 'delivered') return 'Delivered'
+  if (status === 'cancelled') return 'Cancelled'
   return status
 }
 

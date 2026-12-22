@@ -121,3 +121,8 @@
 .admin-delivery-card__actions .btn[disabled] {
   cursor: wait;
 }
+
+.admin-delivery-card__status[data-status='cancelled'] {
+  background: #f3e6e6;
+  color: #752b2b;
+}

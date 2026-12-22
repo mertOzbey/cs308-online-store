@@ -4,6 +4,11 @@ import {
   nextDeliveryActionLabel,
   nextDeliveryStatus,
 } from './deliveryStatus.js'
+it('labels cancelled orders and keeps them terminal', () => {
+  expect(deliveryStatusLabel('cancelled')).toBe('Cancelled')
+  expect(nextDeliveryStatus('cancelled')).toBeNull()
+  expect(nextDeliveryActionLabel('cancelled')).toBeNull()
+})
 
 it('advances processing to in-transit then delivered', () => {
   expect(nextDeliveryStatus('processing')).toBe('in-transit')

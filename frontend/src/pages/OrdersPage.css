@@ -127,3 +127,8 @@
 .order-card__actions a {
   text-decoration: none;
 }
+
+.order-card__status[data-status='cancelled'] {
+  background: #f3e6e6;
+  color: #752b2b;
+}

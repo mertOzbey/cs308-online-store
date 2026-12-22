@@ -187,7 +187,7 @@ function App() {
           <Route path="/orders/:orderId/invoice" element={<InvoiceRoute account={account} />} />
           <Route
             path="/admin/deliveries"
-            element={<ProductManagerRoute account={account}><AdminDeliveriesPage /></ProductManagerRoute>}
+            element={<ProductManagerRoute account={account}><AdminDeliveriesPage key={account?.id} /></ProductManagerRoute>}
           />
           <Route
             path="/admin/moderation"

@@ -5,6 +5,8 @@ import { createAuthentication } from './authentication.js';
 import { requireRoles } from './authorization.js';
 import {
   createMockBankAdapter,
+  defaultMockPaymentReference,
+  MOCK_PAYMENT_TOKENS,
   MockBankIdempotencyError,
   MockBankValidationError,
 } from './mockBankAdapter.js';
@@ -97,6 +99,34 @@ export function createCheckoutRouter(prisma, authConfig, {
 
   async function complete(customerId, checkout) {
     try {
+      // A cancelled checkout can be retried after a restart or on another server.
+      // Look it up before quoting the current catalog or calling the mock bank.
+      const cancelled = await prisma.order.findUnique({
+        where: { customerId_idempotencyKey: { customerId, idempotencyKey: checkout.idempotencyKey }, status: 'cancelled' },
+        include: { items: { orderBy: { productId: 'asc' } }, invoiceEmail: true },
+      });
+      if (cancelled) {
+        if (checkout.paymentToken !== MOCK_PAYMENT_TOKENS.approved ||
+            cancelled.items.length !== checkout.items.length || cancelled.items.some((item, index) =>
+              item.productId !== checkout.items[index].productId || item.quantity !== checkout.items[index].quantity)) {
+          throw new MockBankIdempotencyError();
+        }
+        const { invoiceEmail: delivery, invoiceNumber } = cancelled;
+        return {
+          status: 201,
+          order: cancelled,
+          body: {
+            payment: { status: 'approved', reference: cancelled.mockPaymentReference ??
+              defaultMockPaymentReference({ customerId, idempotencyKey: checkout.idempotencyKey }) },
+            order: serializeOrder(cancelled),
+            invoiceEmail: delivery ? {
+              status: delivery.status, invoiceNumber, messageId: delivery.messageId,
+              attemptCount: delivery.attemptCount,
+            } : { status: 'disabled' },
+          },
+        };
+      }
+
       const authorization = await paymentService().authorize(customerId, checkout);
       const order = await confirmApprovedOrder(prisma, {
         customerId,
@@ -156,14 +186,23 @@ export function createCheckoutRouter(prisma, authConfig, {
 
     try {
       const result = await attempt.result;
-      if (replaying && result.status === 201 && result.body.invoiceEmail.status === 'failed') {
+      const persisted = replaying && result.status === 201 ? await prisma.order.findUniqueOrThrow({
+        where: { id: result.order.id, customerId: req.user.id },
+        select: { status: true },
+      }) : null;
+      const status = persisted?.status ?? result.order?.status;
+      if (replaying && result.status === 201 && status !== 'cancelled' && result.body.invoiceEmail.status === 'failed') {
         attempt.emailRetry ??= deliverInvoice(result.order).finally(() => {
           delete attempt.emailRetry;
         });
         const invoiceEmailResult = await attempt.emailRetry;
         result.body = { ...result.body, invoiceEmail: invoiceEmailResult };
       }
-      return res.status(result.status).json(result.body);
+      const body = persisted ? {
+        ...result.body,
+        order: { ...result.body.order, status: status === 'in_transit' ? 'in-transit' : status },
+      } : result.body;
+      return res.status(result.status).json(body);
     } catch {
       console.error('Checkout could not be completed.');
       return res.status(503).json({ error: 'Checkout is temporarily unavailable.' });

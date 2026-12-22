@@ -31,6 +31,9 @@ model User {
   orders       Order[]
   ratings      Rating[]
   comments     Comment[]
+  returnRequests ReturnRequest[] @relation("ReturnCustomer")
+  returnDecisions ReturnRequest[] @relation("ReturnDecider")
+  returnReceipts ReturnRequest[] @relation("ReturnReceiver")
 }
 
 model AuthSession {
@@ -206,6 +209,8 @@ model OrderItem {
   unitPrice Decimal @db.Decimal(12, 2)
   lineTotal Decimal @db.Decimal(24, 2)
 
+  returns ReturnRequest[]
+
   @@id([orderId, productId])
   @@index([productId])
 }
@@ -243,5 +248,39 @@ model Comment {
   product    Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
 
   @@index([productId, status])
+  @@index([status, createdAt])
+}
+
+enum ReturnStatus {
+  pending
+  approved
+  received
+  refunded
+  rejected
+}
+
+model ReturnRequest {
+  id Int @id @default(autoincrement())
+  orderId Int
+  productId Int
+  item OrderItem @relation(fields: [orderId, productId], references: [orderId, productId], onDelete: Restrict)
+  customerId Int
+  customer User @relation("ReturnCustomer", fields: [customerId], references: [id], onDelete: Restrict)
+  idempotencyKey String @db.Uuid
+  qty Int
+  status ReturnStatus @default(pending)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  decidedAt DateTime? @db.Timestamptz(3)
+  decidedById Int?
+  decidedBy User? @relation("ReturnDecider", fields: [decidedById], references: [id], onDelete: Restrict)
+  decisionReason String? @db.VarChar(1000)
+  receivedAt DateTime? @db.Timestamptz(3)
+  receivedById Int?
+  receivedBy User? @relation("ReturnReceiver", fields: [receivedById], references: [id], onDelete: Restrict)
+  refundedAt DateTime? @db.Timestamptz(3)
+
+  @@unique([customerId, idempotencyKey])
+  @@index([orderId, productId])
   @@index([status, createdAt])
 }

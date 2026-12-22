@@ -1,12 +1,15 @@
 import { createApp } from './app.js';
 import { prisma } from './db.js';
+import { createConfiguredNotificationDispatcher, startNotificationWorker } from './notificationWorker.js';
 
 const app = createApp(prisma);
+const dispatcher = createConfiguredNotificationDispatcher(prisma);
 const port = 3000;
 
 const server = app.listen(port, () => {
   console.log(`Server is running at http://localhost:${port}`);
 });
+const notifications = startNotificationWorker(dispatcher);
 
 let isShuttingDown = false;
 
@@ -15,9 +18,11 @@ function shutdown() {
   isShuttingDown = true;
 
   console.log('Shutting down server...');
+  const stopped = notifications.stop();
 
   server.close(async () => {
     try {
+      await stopped;
       await prisma.$disconnect();
       console.log('Server stopped.');
     } catch {

@@ -186,6 +186,38 @@ enum InvoiceEmailStatus {
   failed
 }
 
+enum NotificationKind {
+  DISCOUNT
+  REFUND
+}
+
+enum NotificationStatus {
+  pending
+  sending
+  sent
+  failed
+}
+
+model NotificationOutbox {
+  id            Int                @id @default(autoincrement())
+  kind          NotificationKind
+  dedupeKey     String             @unique @db.VarChar(160)
+  recipient     String             @db.VarChar(254)
+  payload       Json
+  messageId     String             @unique @db.VarChar(254)
+  status        NotificationStatus @default(pending)
+  attemptCount  Int                @default(0)
+  nextAttemptAt DateTime           @default(now()) @db.Timestamptz(3)
+  lastAttemptAt DateTime?          @db.Timestamptz(3)
+  leaseUntil    DateTime?          @db.Timestamptz(3)
+  sentAt        DateTime?          @db.Timestamptz(3)
+  lastError     String?            @db.VarChar(40)
+  createdAt     DateTime           @default(now()) @db.Timestamptz(3)
+
+  @@index([status, nextAttemptAt, id])
+  @@index([status, leaseUntil])
+}
+
 model InvoiceEmailDelivery {
   orderId       Int                @id
   order         Order              @relation(fields: [orderId], references: [id], onDelete: Cascade)

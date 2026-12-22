@@ -48,6 +48,7 @@ export async function confirmApprovedOrder(db, { customerId, idempotencyKey, pay
       select: { name: true, email: true, homeAddress: true } });
     const claimed = await tx.order.createMany({ skipDuplicates: true, data: {
       customerId, idempotencyKey, customerName: customer.name, customerEmail: customer.email,
+      mockPaymentReference: payment.reference ?? null,
       deliveryAddress: customer.homeAddress, invoiceNumber: 'INV-' + randomUUID(), total: '0.00',
     } });
     if (!claimed.count) {

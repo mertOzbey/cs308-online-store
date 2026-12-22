@@ -141,6 +141,7 @@ model Order {
   customerId      Int
   customer        User                  @relation(fields: [customerId], references: [id], onDelete: Restrict)
   idempotencyKey  String                @db.Uuid
+  mockPaymentReference String?          @db.VarChar(100)
   invoiceNumber   String                @unique
   customerName    String                @db.VarChar(200)
   customerEmail   String                @db.VarChar(254)

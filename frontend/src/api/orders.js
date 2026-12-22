@@ -1,9 +1,10 @@
-async function request(path, signal) {
+async function request(path, signal, method = 'GET') {
   let response
 
   try {
     response = await fetch(path, {
-      method: 'GET',
+      method,
+      ...(method === 'POST' ? { headers: { 'Content-Type': 'application/json' }, body: '{}' } : {}),
       credentials: 'same-origin',
       signal,
     })
@@ -20,7 +21,7 @@ async function request(path, signal) {
     throw error
   }
 
-  if (!Array.isArray(data) && (data === null || typeof data !== 'object')) {
+  if (data === null || typeof data !== 'object') {
     throw new Error('Unexpected response from the order history service.')
   }
 
@@ -33,4 +34,12 @@ export function listOrders(signal) {
 
 export function getOrder(orderId, signal) {
   return request(`/api/orders/${encodeURIComponent(orderId)}`, signal)
+}
+
+export async function cancelOrder(orderId, signal) {
+  const receipt = await request(`/api/orders/${encodeURIComponent(orderId)}/cancel`, signal, 'POST')
+  if (receipt.orderId !== orderId || receipt.status !== 'cancelled') {
+    throw new Error('Unexpected cancellation response. Refresh your orders and try again.')
+  }
+  return receipt
 }

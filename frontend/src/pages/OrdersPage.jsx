@@ -5,6 +5,7 @@ import { deliveryStatusLabel } from '../utils/deliveryStatus.js'
 import { formatPrice } from '../utils/productFormat.js'
 import './OrdersPage.css'
 import OrderReturns from '../components/OrderReturns.jsx'
+import CancelOrderDialog from '../components/CancelOrderDialog.jsx'
 
 function formatPurchaseDate(value) {
   if (!value) return '—'
@@ -16,9 +17,11 @@ function formatPurchaseDate(value) {
   }).format(date)
 }
 
-export default function OrdersPage({ canReturn = false }) {
+export default function OrdersPage({ canReturn = false, canCancel = false }) {
   const [result, setResult] = useState(null)
   const [attempt, setAttempt] = useState(0)
+  const [cancelOrderId, setCancelOrderId] = useState(null)
+  const [cancelledOrderId, setCancelledOrderId] = useState(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -42,6 +45,17 @@ export default function OrdersPage({ canReturn = false }) {
   const orders = current?.orders
   const error = current?.error
 
+  function acceptCancellation(receipt) {
+    setResult((previous) => ({
+      ...previous,
+      orders: previous.orders.map((order) => order.orderId === receipt.orderId
+        ? { ...order, status: receipt.status }
+        : order),
+    }))
+    setCancelledOrderId(receipt.orderId)
+    setCancelOrderId(null)
+  }
+
   return (
     <section
       className="orders-page"
@@ -54,6 +68,19 @@ export default function OrdersPage({ canReturn = false }) {
         Review your purchases, live delivery status, and invoice links for this
         signed-in account.
       </p>
+
+      {cancelledOrderId && <p role="status">Order #{cancelledOrderId} was cancelled.</p>}
+      {canCancel && cancelOrderId !== null && (
+        <CancelOrderDialog
+          orderId={cancelOrderId}
+          onClose={() => setCancelOrderId(null)}
+          onCancelled={acceptCancellation}
+          onRefresh={() => {
+            setCancelOrderId(null)
+            setAttempt((value) => value + 1)
+          }}
+        />
+      )}
 
       {!current && (
         <p className="orders-page__notice" role="status">
@@ -129,6 +156,12 @@ export default function OrdersPage({ canReturn = false }) {
 
               {canReturn && order.status === 'delivered' && <OrderReturns orderId={order.orderId} />}
               <div className="order-card__actions">
+                {canCancel && order.status === 'processing' && (
+                  <button className="btn btn-outline-danger" type="button"
+                    onClick={() => setCancelOrderId(order.orderId)}>
+                    Cancel order
+                  </button>
+                )}
                 <Link
                   className="btn btn-primary"
                   to={`/orders/${order.orderId}/invoice`}

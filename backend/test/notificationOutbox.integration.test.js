@@ -189,17 +189,18 @@ test('campaigns queue one digest per current customer with only matching favorit
   const campaign = await applyCampaignWithNotifications(db, input, options);
   assert.deepEqual(await applyCampaignWithNotifications(db, input, options), campaign);
   assert.deepEqual(wakeResults, [{ visiblePrice: '14.99', failed: 2 }]);
-  const all = await store.findMany({ orderBy: { id: 'asc' } });
-  assert.deepEqual(all.map(row => row.recipient), [buyer.email, otherBuyer.email]);
+  const all = await store.findMany();
+  assert.deepEqual(all.map(row => row.recipient).sort(), [buyer.email, otherBuyer.email].sort());
   assert.deepEqual(all.map(row => row.status), ['failed', 'failed']);
-  assert.deepEqual(all[0].payload, {
+  const primaryDigest = all.find(row => row.recipient === buyer.email).payload;
+  assert.deepEqual(primaryDigest, {
     campaignId: campaign.id, currency: 'TRY', rate: '25.00',
     items: [
       { productId: serum.id, name: 'Serum', basePrice: '19.99', discountedPrice: '14.99' },
       { productId: cream.id, name: 'Cream', basePrice: '100.00', discountedPrice: '75.00' },
     ],
   });
-  assert.deepEqual(all[1].payload.items, [all[0].payload.items[1]]);
+  assert.deepEqual(all.find(row => row.recipient === otherBuyer.email).payload.items, [primaryDigest.items[1]]);
   assert.equal((await db.product.findUniqueOrThrow({ where: { id: cream.id } })).price.toFixed(2), '75.00');
 });
 

@@ -74,7 +74,8 @@ function OrdersRoute({ account }) {
   }
 
   // Remount on account change so the previous customer's history never flashes.
-  return <OrdersPage key={account.id} canReturn={account.role === 'CUSTOMER'} />
+  const isCustomer = account.role === 'CUSTOMER'
+  return <OrdersPage key={account.id} canReturn={isCustomer} canCancel={isCustomer} />
 }
 
 function InvoiceRoute({ account }) {
@@ -187,7 +188,7 @@ function App() {
           <Route path="/orders/:orderId/invoice" element={<InvoiceRoute account={account} />} />
           <Route
             path="/admin/deliveries"
-            element={<ProductManagerRoute account={account}><AdminDeliveriesPage /></ProductManagerRoute>}
+            element={<ProductManagerRoute account={account}><AdminDeliveriesPage key={account?.id} /></ProductManagerRoute>}
           />
           <Route
             path="/admin/moderation"

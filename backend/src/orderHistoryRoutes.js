@@ -1,5 +1,7 @@
 import { Router } from 'express';
 import { createAuthentication } from './authentication.js';
+import { requireRoles } from './authorization.js';
+import { cancelOrder, CancellationError } from './cancellationService.js';
 import { createSessionService } from './sessions.js';
 import { formatInvoiceMoney, loadInvoiceData } from './invoiceData.js';
 import { renderInvoicePdf } from './invoicePdf.js';
@@ -25,6 +27,18 @@ function presentOrder({ id, status, items, total, ...snapshot }) {
   };
 }
 
+function parseOrderId(value) {
+  if (!/^[1-9]\d{0,9}$/.test(value) || Number(value) > 2_147_483_647) return null;
+  return Number(value);
+}
+
+const cancellationStatus = {
+  INVALID_CANCELLATION: 400,
+  ORDER_NOT_FOUND: 404,
+  ORDER_NOT_CANCELLABLE: 409,
+  INVENTORY_CONFLICT: 409,
+};
+
 export function createOrderHistoryRouter(db, config, {
   invoiceEmail = { enabled: false, deliver: async () => ({ status: 'disabled' }) },
 } = {}) {
@@ -41,15 +55,35 @@ export function createOrderHistoryRouter(db, config, {
   });
 
   router.get('/orders/:orderId', requireAuth, async (req, res) => {
-    const rawId = req.params.orderId;
-    if (!/^[1-9]\d{0,9}$/.test(rawId) || Number(rawId) > 2147483647) {
+    const id = parseOrderId(req.params.orderId);
+    if (id === null) {
       return res.status(404).json({ error: 'Order not found.' });
     }
     const order = await db.order.findFirst({
-      where: { customerId: req.user.id, id: Number(rawId) }, select: orderSelect,
+      where: { customerId: req.user.id, id }, select: orderSelect,
     });
     if (!order) return res.status(404).json({ error: 'Order not found.' });
     res.json(presentOrder(order));
+  });
+
+  router.post('/orders/:orderId/cancel', requireAuth, requireRoles('CUSTOMER'), async (req, res) => {
+    const orderId = parseOrderId(req.params.orderId);
+    if (orderId === null) {
+      return res.status(404).json({ code: 'ORDER_NOT_FOUND', error: 'Order not found.' });
+    }
+    const body = req.body;
+    const hasBody = Boolean(req.get('Transfer-Encoding') || Number(req.get('Content-Length')));
+    if (Object.keys(req.query).length || (hasBody && !req.is('application/json')) ||
+        (body !== undefined && (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).length))) {
+      return res.status(400).json({ code: 'INVALID_CANCELLATION', error: 'Cancellation accepts an empty JSON object.' });
+    }
+    try {
+      return res.json(await cancelOrder(db, { orderId, customerId: req.user.id }));
+    } catch (error) {
+      const status = error instanceof CancellationError && cancellationStatus[error.code];
+      if (status) return res.status(status).json({ code: error.code, error: error.message });
+      return res.status(503).json({ error: 'Cancellation is temporarily unavailable. Please try again.' });
+    }
   });
 
   async function readInvoice(req) {

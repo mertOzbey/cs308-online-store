@@ -17,6 +17,7 @@
     "admin:create": "node scripts/create-admin.js",
     "staff:create": "node scripts/create-staff.js",
     "mail:verify": "node scripts/verify-smtp.js",
+    "notifications:dispatch": "node scripts/dispatch-notifications.js",
     "db:check": "node scripts/check-database.js",
     "test": "node --test --test-concurrency=1 test/*.test.js",
     "start": "node src/server.js",

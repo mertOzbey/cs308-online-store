@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { getOrder, listOrders } from './orders.js'
+import { cancelOrder, getOrder, listOrders } from './orders.js'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -59,4 +59,21 @@ it('surfaces auth failures so the history page can send the user to login', asyn
     message: 'Authentication required.',
     status: 401,
   })
+})
+
+it('cancels with only the path ID and validates the returned receipt', async () => {
+  const receipt = { orderId: 12, status: 'cancelled' }
+  const signal = new AbortController().signal
+  const fetchMock = vi.fn()
+    .mockResolvedValueOnce({ ok: true, json: async () => receipt })
+    .mockResolvedValueOnce({ ok: true, json: async () => ({ ...receipt, orderId: 13 }) })
+    .mockResolvedValueOnce({ ok: false, status: 409, json: async () => ({ error: 'Order already shipped.' }) })
+  vi.stubGlobal('fetch', fetchMock)
+  await expect(cancelOrder(12, signal)).resolves.toEqual(receipt)
+  expect(fetchMock).toHaveBeenCalledWith('/api/orders/12/cancel', {
+    method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+    body: '{}', signal,
+  })
+  await expect(cancelOrder(12)).rejects.toThrow('Unexpected cancellation response')
+  await expect(cancelOrder(12)).rejects.toMatchObject({ status: 409, message: 'Order already shipped.' })
 })

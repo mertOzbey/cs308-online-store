@@ -4,6 +4,7 @@ import { listOrders } from '../api/orders.js'
 import { deliveryStatusLabel } from '../utils/deliveryStatus.js'
 import { formatPrice } from '../utils/productFormat.js'
 import './OrdersPage.css'
+import OrderReturns from '../components/OrderReturns.jsx'
 
 function formatPurchaseDate(value) {
   if (!value) return '—'
@@ -15,7 +16,7 @@ function formatPurchaseDate(value) {
   }).format(date)
 }
 
-export default function OrdersPage() {
+export default function OrdersPage({ canReturn = false }) {
   const [result, setResult] = useState(null)
   const [attempt, setAttempt] = useState(0)
 
@@ -126,6 +127,7 @@ export default function OrdersPage() {
                 <span>{formatPrice(order.total)}</span>
               </div>
 
+              {canReturn && order.status === 'delivered' && <OrderReturns orderId={order.orderId} />}
               <div className="order-card__actions">
                 <Link
                   className="btn btn-primary"

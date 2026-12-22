@@ -61,7 +61,9 @@ export async function startDemo(t, db) {
   app.use(express.static(dist));
   app.get('/{*path}', (req, res) => res.sendFile('index.html', { root: dist }));
   server.on('request', app);
-  const browser = await chromium.launch({ channel: process.env.DEMO_BROWSER_CHANNEL || 'chrome' });
+  const browser = await chromium.launch(process.env.DEMO_BROWSER_EXECUTABLE
+    ? { executablePath: process.env.DEMO_BROWSER_EXECUTABLE }
+    : { channel: process.env.DEMO_BROWSER_CHANNEL || 'chrome' });
   t.after(() => browser.close());
   return { origin, browser, inbox };
 }

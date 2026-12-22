@@ -107,14 +107,14 @@ function validateAuthorization(request, now) {
   validateSyntheticCard(request.card, now);
 }
 
-function defaultReferenceFactory({ customerId, idempotencyKey }) {
+export function defaultMockPaymentReference({ customerId, idempotencyKey }) {
   const digest = createHash('sha256').update(`${customerId}:${idempotencyKey}`).digest('hex');
   return `mock-pay-${digest.slice(0, 16)}`;
 }
 
 export function createMockBankAdapter({
   now = () => new Date(),
-  referenceFactory = defaultReferenceFactory,
+  referenceFactory = defaultMockPaymentReference,
 } = {}) {
   // Stored attempts contain no card number, security code or cardholder data.
   const attempts = new Map();

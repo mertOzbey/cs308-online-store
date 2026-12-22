@@ -109,7 +109,7 @@ export function createCheckoutRouter(prisma, authConfig, {
         if (checkout.paymentToken !== MOCK_PAYMENT_TOKENS.approved ||
             cancelled.items.length !== checkout.items.length || cancelled.items.some((item, index) =>
               item.productId !== checkout.items[index].productId || item.quantity !== checkout.items[index].quantity)) {
-          throw new MockBankIdempotencyError();
+          return { ...knownFailure(new MockBankIdempotencyError()), forgetAttempt: true };
         }
         const { invoiceEmail: delivery, invoiceNumber } = cancelled;
         return {
@@ -186,6 +186,7 @@ export function createCheckoutRouter(prisma, authConfig, {
 
     try {
       const result = await attempt.result;
+      if (result.forgetAttempt && attempts.get(scope) === attempt) attempts.delete(scope);
       const persisted = replaying && result.status === 201 ? await prisma.order.findUniqueOrThrow({
         where: { id: result.order.id, customerId: req.user.id },
         select: { status: true },

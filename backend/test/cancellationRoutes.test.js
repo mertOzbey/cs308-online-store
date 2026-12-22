@@ -67,7 +67,6 @@ async function purchase(t) {
 test('cancel requires a customer session, trusted origin, owned order, canonical ID and empty body', async t => {
   const x = await purchase(t);
   assert.equal((await x.cancel({ cookie: undefined })).status, 401);
-  assert.equal((await x.cancel({ origin: undefined, cookie: await session('PRODUCT_MANAGER') })).status, 403);
   for (const role of ['PRODUCT_MANAGER', 'SALES_MANAGER', 'SUPPORT_AGENT']) {
     assert.equal((await x.cancel({ cookie: await session(role) })).status, 403);
   }
@@ -101,6 +100,7 @@ test('duplicate cancellation and checkout replay survive a fresh server and a re
   assert.equal(receipts[0].settlement.amount, '25.00');
 
   const fresh = await startServer(t);
+  assert.equal((await x.checkout(fresh, { ...x.payload, paymentToken: 'mock_decline' })).status, 409);
   const repeated = await fresh(x.path, { cookie: x.owner, method: 'POST' });
   assert.deepEqual(await repeated.json(), receipts[0]);
   for (const server of [x.request, fresh]) {

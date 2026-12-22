@@ -29,6 +29,7 @@ test('Customer request, sales review and receipt in the real browser', async t =
   await other.getByText('You have no orders yet.').waitFor();
   assert.equal((await other.request.get('/api/orders/'+order.id+'/returns')).status(),404);
   await login(manager,sales,'/sales/returns');
+  await manager.getByRole('link',{name:'Returns',exact:true}).click();
   await manager.getByRole('heading',{name:'Return requests'}).waitFor();
   await manager.getByLabel('Decision reason').fill('Eligible');
   await manager.getByRole('button',{name:'Approve',exact:true}).click();

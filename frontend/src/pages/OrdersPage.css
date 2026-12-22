@@ -132,3 +132,14 @@
   background: #f3e6e6;
   color: #752b2b;
 }
+
+.order-cancel-dialog {
+  width: min(30rem, calc(100% - 2rem));
+  border: 0;
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+}
+
+.order-cancel-dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+}

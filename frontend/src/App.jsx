@@ -74,7 +74,8 @@ function OrdersRoute({ account }) {
   }
 
   // Remount on account change so the previous customer's history never flashes.
-  return <OrdersPage key={account.id} canReturn={account.role === 'CUSTOMER'} />
+  const isCustomer = account.role === 'CUSTOMER'
+  return <OrdersPage key={account.id} canReturn={isCustomer} canCancel={isCustomer} />
 }
 
 function InvoiceRoute({ account }) {

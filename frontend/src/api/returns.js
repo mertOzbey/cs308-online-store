@@ -16,3 +16,4 @@ export const submitReturn = (orderId, body, signal) => request('/api/orders/' + 
 export const listSalesReturns = (status, signal) => request('/api/sales/returns' + (status ? '?status=' + encodeURIComponent(status) : ''), { signal })
 export const decideReturn = (id, decision, reason, signal) => request('/api/sales/returns/' + id + '/decision', { method: 'PATCH', body: { decision, reason }, signal })
 export const receiveReturn = (id, signal) => request('/api/sales/returns/' + id + '/receive', { method: 'POST', signal })
+export const refundReturn = (id, signal) => request('/api/sales/returns/' + id + '/refund', { method: 'POST', body: {}, signal })

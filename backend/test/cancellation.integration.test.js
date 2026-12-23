@@ -206,22 +206,27 @@ test('a missing or inconsistent void never causes a second restock or a fabricat
 });
 
 test('database enforces audit pairing, canonical operations, amount, currency and unique references', async () => {
-  const { input: { orderId } } = await purchase();
+  const { input: { orderId, customerId }, last } = await purchase();
   for (const data of [{ status: 'cancelled' }, { cancelledAt: new Date() }]) {
     await assert.rejects(db.order.update({ where: { id: orderId }, data }), /Order_cancellation_check/);
   }
 
+  // Refunds now require real linked return identities, even in ledger fixtures.
+  await db.order.update({ where: { id: orderId }, data: { status: 'delivered' } });
+  const makeReturn = () => db.returnRequest.create({ data: { orderId, customerId, productId: last.id, qty: 1, idempotencyKey: randomUUID() } });
+  const firstReturn = await makeReturn();
+  const secondReturn = await makeReturn();
   const refund = {
-    orderId, kind: 'RETURN_REFUND', operationKey: 'return:1', returnRequestId: 1,
+    orderId, kind: 'RETURN_REFUND', operationKey: 'return:' + firstReturn.id, returnRequestId: firstReturn.id,
     amount: '1.25', mockReference: randomUUID(),
   };
-  for (const patch of [{ returnRequestId: null }, { operationKey: 'return:2' },
+  for (const patch of [{ returnRequestId: null }, { operationKey: 'return:' + secondReturn.id },
     { kind: 'CANCEL_VOID', operationKey: 'cancel:' + orderId },
     { amount: '-1.00' }, { amount: '0.00' }, { currency: 'EUR' }, { mockReference: ' ' }]) {
     await assert.rejects(db.mockSettlement.create({ data: { ...refund, ...patch } }), /MockSettlement_.*_check/);
   }
   await db.mockSettlement.create({ data: refund });
-  const next = { ...refund, operationKey: 'return:2', returnRequestId: 2 };
+  const next = { ...refund, operationKey: 'return:' + secondReturn.id, returnRequestId: secondReturn.id };
   await assert.rejects(db.mockSettlement.create({ data: next }), { code: 'P2002' });
   await db.mockSettlement.create({ data: { ...next, mockReference: randomUUID() } });
   await assert.rejects(db.mockSettlement.create({ data: { ...refund, mockReference: randomUUID() } }),

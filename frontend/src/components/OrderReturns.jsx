@@ -62,6 +62,7 @@ export default function OrderReturns({ orderId }) {
       {data.requests.length > 0 && <ul className="list-group mt-2">{data.requests.map(r => <li className="list-group-item" key={r.id}>
         {r.itemName} × {r.qty} — <strong className="text-capitalize">{r.status}</strong> · {formatPrice(r.paidAmount)}
         {r.decisionReason && <div className="small">{r.decisionReason}</div>}
+        {r.status === 'refunded' && r.refund && <div className="small">Refunded amount: {formatPrice(r.refund.amount)}<br />Reference: {r.refund.reference}</div>}
       </li>)}</ul>}
     </>}
   </section>

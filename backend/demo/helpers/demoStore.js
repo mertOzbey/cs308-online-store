@@ -9,6 +9,7 @@ import { chromium } from 'playwright-core';
 import { createApp } from '../../src/app.js';
 import { readAuthConfig } from '../../src/authConfig.js';
 import { createConfiguredInvoiceEmailService } from '../../src/smtpConfig.js';
+import { createConfiguredNotificationDispatcher } from '../../src/notificationWorker.js';
 import { hashPassword } from '../../src/passwords.js';
 
 export const password = 'Only for the isolated demo';
@@ -65,5 +66,10 @@ export async function startDemo(t, db) {
     ? { executablePath: process.env.DEMO_BROWSER_EXECUTABLE }
     : { channel: process.env.DEMO_BROWSER_CHANNEL || 'chrome' });
   t.after(() => browser.close());
-  return { origin, browser, inbox };
+  // Explicit test-only dispatch to loopback SMTP. No ambient SMTP settings.
+  const notifications = createConfiguredNotificationDispatcher(db, {
+    SMTP_MODE: 'test', SMTP_HOST: '127.0.0.1', SMTP_PORT: smtp.server.address().port,
+    SMTP_FROM: 'shop@example.test',
+  });
+  return { origin, browser, inbox, notifications };
 }

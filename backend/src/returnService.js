@@ -24,6 +24,15 @@ function paidAmount(unitPrice, qty) {
   return digits.slice(0, -2) + '.' + digits.slice(-2);
 }
 function present(r, item, order, remainingQuantity) {
+  const settlement = r.settlement;
+  const refund = r.status === 'refunded' && settlement?.kind === 'RETURN_REFUND' &&
+    settlement.returnRequestId === r.id && settlement.orderId === order.id &&
+    r.customerId === order.customerId && settlement.currency === order.currency &&
+    settlement.amount.toFixed(2) === paidAmount(item.unitPrice, r.qty) &&
+    r.refundedAt && settlement.confirmedAt.getTime() === r.refundedAt.getTime()
+    ? { amount: settlement.amount.toFixed(2), currency: settlement.currency,
+        reference: settlement.mockReference, confirmedAt: settlement.confirmedAt }
+    : null;
   return {
     id: r.id, orderId: r.orderId, productId: r.productId, qty: r.qty, status: r.status,
     itemName: item.name, purchasedQty: item.quantity, unitPrice: item.unitPrice.toFixed(2),
@@ -31,6 +40,7 @@ function present(r, item, order, remainingQuantity) {
     createdAt: r.createdAt, updatedAt: r.updatedAt, decidedAt: r.decidedAt,
     decidedById: r.decidedById, decisionReason: r.decisionReason,
     receivedAt: r.receivedAt, receivedById: r.receivedById, refundedAt: r.refundedAt,
+    ...(refund ? { refund } : {}),
     ...(remainingQuantity === undefined ? {} : { remainingQty: remainingQuantity }),
   };
 }
@@ -39,7 +49,7 @@ async function orderFor(db, customerId, orderId) {
   if (!order) fail(404, 'ORDER_NOT_FOUND', 'Order not found.');
   return order;
 }
-const requestsFor = (db, orderId) => db.returnRequest.findMany({ where: { orderId }, orderBy: { id: 'desc' } });
+const requestsFor = (db, orderId) => db.returnRequest.findMany({ where: { orderId }, orderBy: { id: 'desc' }, include: { settlement: true } });
 export async function listCustomerReturns(db, customerId, orderId, now = new Date()) {
   const order = await orderFor(db, customerId, orderId);
   const requests = await requestsFor(db, orderId);
@@ -50,7 +60,7 @@ export async function listCustomerReturns(db, customerId, orderId, now = new Dat
       productId: item.productId, name: item.name, purchasedQty: item.quantity,
       remainingQty: remainingQty(item, requests),
     })),
-    requests: requests.map(r => {
+    requests: requests.filter(r => r.customerId === customerId).map(r => {
       const item = order.items.find(i => i.productId === r.productId);
       return present(r, item, order, remainingQty(item, requests));
     }),
@@ -64,7 +74,7 @@ export async function createReturn(db, customerId, orderId, body, clock = () => 
         // The serializable transaction protects the aggregate against concurrent
         // inserts; the unique customer/key index arbitrates retries across orders.
         const order = await orderFor(tx, customerId, orderId);
-        const existing = await tx.returnRequest.findUnique({ where: { customerId_idempotencyKey: { customerId, idempotencyKey: input.idempotencyKey } } });
+        const existing = await tx.returnRequest.findUnique({ where: { customerId_idempotencyKey: { customerId, idempotencyKey: input.idempotencyKey } }, include: { settlement: true } });
         if (existing) {
           if (existing.orderId !== orderId || existing.productId !== input.productId || existing.qty !== input.qty) fail(409, 'IDEMPOTENCY_CONFLICT', 'This key was already used for a different request.');
           const item = order.items.find(i => i.productId === existing.productId);
@@ -86,7 +96,7 @@ export async function createReturn(db, customerId, orderId, body, clock = () => 
     }
   }
 }
-const include = { item: { include: { order: true } } };
+const include = { item: { include: { order: true } }, settlement: true };
 export async function listSalesReturns(db, status) {
   if (status !== undefined && !RETURN_STATES.includes(status)) fail(400, 'INVALID_STATUS', 'Unknown return status.');
   const rows = await db.returnRequest.findMany({ where: status ? { status } : {}, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], include });

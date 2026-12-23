@@ -10,6 +10,10 @@ test('SCRUM-108 customers manage their own favorites across catalog, detail and 
   const { buyer, rival, lamp } = await seedDemo(db);
   const page = await browser.newPage({ baseURL: origin });
   page.setDefaultTimeout(8000);
+  // Functional assertions do not depend on third-party web fonts. Keep the
+  // isolated demo from timing out while a remote stylesheet is unavailable.
+  await page.route('https://fonts.googleapis.com/**', route => route.abort());
+  await page.route('https://fonts.gstatic.com/**', route => route.abort());
 
   async function signIn(user) {
     await page.getByLabel('Email address').fill(user.email);

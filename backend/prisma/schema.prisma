@@ -173,6 +173,7 @@ model MockSettlement {
   kind            MockSettlementKind
   operationKey    String             @unique
   returnRequestId Int?               @unique
+  returnRequest   ReturnRequest?     @relation(fields: [returnRequestId], references: [id], onDelete: Restrict)
   amount          Decimal            @db.Decimal(24, 2)
   currency        String             @default("TRY") @db.VarChar(3)
   mockReference   String             @unique
@@ -312,6 +313,7 @@ model ReturnRequest {
   receivedById Int?
   receivedBy User? @relation("ReturnReceiver", fields: [receivedById], references: [id], onDelete: Restrict)
   refundedAt DateTime? @db.Timestamptz(3)
+  settlement MockSettlement?
 
   @@unique([customerId, idempotencyKey])
   @@index([orderId, productId])

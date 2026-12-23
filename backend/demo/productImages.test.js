@@ -23,6 +23,9 @@ test('SCRUM-109 product photos match on listing and detail, including on mobile 
 
   const page = await browser.newPage({ baseURL: origin });
   page.setDefaultTimeout(6000);
+  // Product image assertions use local assets, not remote font stylesheets.
+  await page.route('https://fonts.googleapis.com/**', route => route.abort());
+  await page.route('https://fonts.gstatic.com/**', route => route.abort());
   async function checkImage(scope, name, slug) {
     if (!slug) {
       await scope.getByRole('img', { name: name + ': image unavailable', exact: true }).waitFor();

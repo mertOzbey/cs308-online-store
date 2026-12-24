@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import '@testing-library/jest-dom/vitest'
 import App from './App.jsx'
@@ -22,6 +22,7 @@ function mockApi(user) {
     if (url.startsWith('/api/categories')) return reply([])
     if (url.startsWith('/api/products')) return reply([])
     if (url === '/api/favorites') return reply([])
+    if (url.startsWith('/api/sales/invoices?')) return reply({ from: '2026-12-01', to: '2026-12-24', timeZone: 'Europe/Istanbul', page: 1, limit: 25, total: 0, totalPages: 0, invoices: [] })
     throw new Error(`Unexpected request: ${url}`)
   })
   vi.stubGlobal('fetch', fetchMock)
@@ -73,4 +74,24 @@ it('sends guests to the login page', async () => {
   openPage('/sales')
   expect(await screen.findByRole('button', { name: /sign in|log in/i })).toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: 'Pricing' })).not.toBeInTheDocument()
+})
+
+it('links sales managers to the invoice workspace', async () => {
+  const fetchMock = mockApi(accounts.SALES_MANAGER)
+  openPage('/sales/invoices')
+  expect(await screen.findByRole('heading', { name: 'Invoices' })).toBeInTheDocument()
+  const nav = screen.getByRole('navigation', { name: 'Sales management' })
+  for (const [name, href] of [['Pricing', '/sales'], ['Returns', '/sales/returns'], ['Invoices', '/sales/invoices']]) {
+    expect(within(nav).getByRole('link', { name })).toHaveAttribute('href', href)
+  }
+  expect(await screen.findByText(/No invoices between/)).toBeInTheDocument()
+  expect(fetchMock.mock.calls.some(([url]) => url.startsWith('/api/sales/invoices?'))).toBe(true)
+})
+
+it.each(['CUSTOMER', 'PRODUCT_MANAGER', 'SUPPORT_AGENT'])('keeps %s out of /sales/invoices', async (role) => {
+  const fetchMock = mockApi(accounts[role])
+  openPage('/sales/invoices')
+  expect(await screen.findByText(accounts[role].name)).toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'Invoices' })).not.toBeInTheDocument()
+  expect(fetchMock.mock.calls.some(([url]) => url.startsWith('/api/sales/'))).toBe(false)
 })

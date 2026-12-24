@@ -1,8 +1,8 @@
 # SCRUM-40: sales invoice API
 
 Sales managers can list every customer's invoices for a date range, open one
-invoice and download its PDF. This is the backend contract; the `/sales` page that
-uses it is a separate frontend task.
+invoice and download or print its PDF. The API is described first; the
+`/sales/invoices` screen that uses it is described in "Sales manager screen".
 
 ## Dependencies
 
@@ -151,6 +151,38 @@ date-range query. No table, column, constraint or existing index changes; existi
 orders and invoices are untouched. Apply it with `npm run db:deploy`; do not reset
 the development database.
 
+## Sales manager screen
+
+`/sales/invoices` (`frontend/src/pages/SalesInvoicesPage.jsx`) is wrapped in the
+`SALES_MANAGER` route guard and linked from the sales navigation next to Pricing and
+Returns. Other roles are sent away before any request is made; the API still
+enforces the role on every call.
+
+- **Filters:** From and To are date inputs for Istanbul calendar days, both
+  included. The screen opens on the last 30 days ending today in Istanbul.
+  Before calling the API it checks the same rules as the server (real dates,
+  From on or before To, at most 366 days) and shows an inline error.
+- **List:** 25, 50 or 100 per page with the server's `total` and `totalPages`;
+  Previous/Next page buttons. Times are shown in Istanbul time. Rows show the
+  purchase-time customer name and email, item count, total and current status.
+- **Invoice:** selecting an invoice number opens the purchase snapshot: billed-to
+  name, email and delivery address, order number, purchase time, status, each item
+  at its purchase-time unit price, line totals and the total.
+- **PDF and print:** "Open PDF" opens the server-rendered PDF in a new tab,
+  "Download PDF" saves `sulina-invoice-<invoiceNumber>.pdf`, and "Print invoice"
+  prints only the opened invoice (filters, list and navigation are hidden by a
+  print stylesheet).
+- **States:** loading, empty period, retryable error ("Try again"), and clear
+  messages for an ended session (401) or a missing role (403).
+- **No cache and account switch:** every request uses `cache: 'no-store'` and the
+  session cookie. The page is keyed by the account id, so signing in as someone
+  else starts it from scratch; a stale response from an earlier filter is ignored.
+
+Tests: `src/pages/SalesInvoicesPage.test.jsx` (requests, validation, paging,
+detail, PDF links, print, empty/error/403), `src/utils/salesDates.test.js`
+(Istanbul today, range rules, day lists), `src/App.sales.test.jsx` (navigation and
+role guard) and the browser test `backend/demo/sales-invoices.test.js`.
+
 ## Try it
 
 Create a sales manager once (from `backend/`; keep the password private):
@@ -159,9 +191,10 @@ Create a sales manager once (from `backend/`; keep the password private):
 STAFF_ROLE=SALES_MANAGER STAFF_EMAIL=sales@example.test npm run staff:create
 ```
 
-Sign in as that account in the browser, then open
-`/api/sales/invoices?from=2026-12-01&to=2026-12-31` through the frontend dev server
-(`http://localhost:5173`), which proxies `/api` with the session cookie.
+Sign in as that account at `http://localhost:5173` and choose **Invoices** in the
+sales navigation. The raw API is reachable through the same dev server, for example
+`/api/sales/invoices?from=2026-12-01&to=2026-12-31`, which proxies `/api` with the
+session cookie.
 
 ## Tests
 
@@ -178,3 +211,9 @@ leap-day boundaries, historical offsets, invalid dates and the range limit.
 sessions: role and guest rejection, unchanged customer and product-manager access,
 boundary instants one millisecond apart, stable paging, validation codes, safe
 customer fields, purchase-snapshot detail and PDF text, 404s and the new index.
+
+`demo/sales-invoices.test.js` (run by `npm run demo:regression`) drives Chrome against
+PostgreSQL: two customers' invoices at the Istanbul day boundaries, 27 invoices over
+two pages, the opened snapshot after a later price change, PDF download headers and
+bytes, print, and 401/403 for a guest, a customer, a product manager and a support
+agent.

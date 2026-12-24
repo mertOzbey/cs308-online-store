@@ -34,14 +34,17 @@ test('sales manager applies 25 percent discount and customer purchases at 75 TRY
   await manager.getByRole('button', { name: 'Confirm' }).click()
   await manager.getByRole('status').filter({ hasText: 'Discount applied' }).waitFor()
 
+  // Checkout needs a customer session; the storefront shows lira in tr-TR format.
+  await signIn(shop, buyer, '/orders')
   await shop.goto('/products/' + lamp.id)
-  await shop.getByText('75.00 TRY').waitFor()
+  await shop.getByText('₺75,00').waitFor()
+  await shop.getByText('25% off').waitFor()
   await shop.getByRole('button', { name: 'Add to cart' }).click()
   await shop.goto('/checkout')
   await shop.getByLabel('Test card number').fill('4242 4242 4242 4242')
   const [payment] = await Promise.all([
     shop.waitForResponse(response => response.url() === origin + '/api/checkout'),
-    shop.getByRole('button', { name: 'Place order' }).click(),
+    shop.getByRole('button', { name: 'Pay now' }).click(),
   ])
   assert.equal(payment.status(), 201)
   assert.equal((await payment.json()).order.total, '75.00')

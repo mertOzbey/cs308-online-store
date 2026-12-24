@@ -148,9 +148,14 @@ test('manual repricing conflicts while a campaign is active; removed and awaitin
   const listed = await createListed('80.00');
   const sales = users.SALES_MANAGER;
 
+  // An awaiting product has no positive price to quote: 0.00 is a malformed request.
+  const zero = await request('POST', '/api/admin/catalog/discounts', sales, applyBody(awaiting));
+  assert.equal(zero.status, 400);
+  assert.equal((await zero.json()).code, 'INVALID_CAMPAIGN');
   for (const product of [awaiting, removed]) {
+    const quoted = product.listingState === 'awaiting_price' ? '1.00' : product.price;
     const response = await request('POST', '/api/admin/catalog/discounts', sales,
-      applyBody({ ...product, price: product.price }));
+      applyBody({ ...product, price: quoted }));
     assert.equal(response.status, 409);
     assert.equal((await response.json()).code, 'PRODUCT_NOT_DISCOUNTABLE');
   }

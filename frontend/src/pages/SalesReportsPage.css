@@ -1,0 +1,14 @@
+.sales-chart svg { width: 100%; height: auto; max-height: 320px; }
+.sales-chart-axis { stroke: #6c757d; stroke-width: 1; }
+.sales-chart-bar.is-revenue { fill: #2f6f9f; }
+.sales-chart-bar.is-profit { fill: #3c8d5a; }
+/* Negative values are a different shade and sit below the zero line. */
+.sales-chart-bar.is-revenue.is-negative { fill: #9fc2dd; }
+.sales-chart-bar.is-profit.is-negative { fill: #c0392b; }
+.sales-chart-bar.is-zero { fill: #6c757d; }
+.sales-chart-label { font-size: 11px; fill: currentColor; }
+.sales-chart-key { display: inline-block; width: 0.8em; height: 0.8em; vertical-align: middle; }
+.sales-chart-key.is-revenue { background: #2f6f9f; }
+.sales-chart-key.is-profit { background: #3c8d5a; }
+.sales-report-total { border: 1px solid #dee2e6; border-radius: 0.5rem; padding: 0.75rem; }
+.sales-report-total.is-negative dd { color: #b02a37; }

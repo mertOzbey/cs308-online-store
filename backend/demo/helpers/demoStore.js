@@ -71,5 +71,6 @@ export async function startDemo(t, db) {
     SMTP_MODE: 'test', SMTP_HOST: '127.0.0.1', SMTP_PORT: smtp.server.address().port,
     SMTP_FROM: 'shop@example.test',
   });
-  return { origin, browser, inbox, notifications };
+  // smtpPort lets a test build its own dispatcher (for example one with a later clock).
+  return { origin, browser, inbox, notifications, smtpPort: smtp.server.address().port };
 }

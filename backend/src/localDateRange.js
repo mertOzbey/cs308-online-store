@@ -84,3 +84,26 @@ export function parseLocalDateRange({ from, to } = {}, {
     end: zonedStartOfDay(nextDay(last), timeZone),
   });
 }
+
+const dayKeyFormatters = new Map();
+
+// The local calendar day (YYYY-MM-DD) that contains this instant, e.g. for daily report buckets.
+export function localDateKey(instant, timeZone = STORE_TIME_ZONE) {
+  if (!dayKeyFormatters.has(timeZone)) {
+    dayKeyFormatters.set(timeZone, new Intl.DateTimeFormat('en-CA', {
+      timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+    }));
+  }
+  return dayKeyFormatters.get(timeZone).format(instant);
+}
+
+// Every local day of a parsed range, in order: from, ..., to.
+export function localDaysOf(range) {
+  const days = [];
+  let day = parseLocalDate(range.from, 'from');
+  for (let index = 0; index < range.days; index += 1) {
+    days.push(`${day.year}-${String(day.month).padStart(2, '0')}-${String(day.day).padStart(2, '0')}`);
+    day = nextDay(day);
+  }
+  return days;
+}

@@ -11,6 +11,7 @@ import { createModerationRouter } from './moderationRoutes.js';
 import { createOrderHistoryRouter } from './orderHistoryRoutes.js';
 import { createReviewRouter } from './reviewRoutes.js';
 import { createSalesInvoiceRouter } from './salesInvoiceRoutes.js';
+import { createSalesReportRouter } from './salesReportRoutes.js';
 import { createReturnRouter } from './returnRoutes.js';
 import { createConfiguredInvoiceEmailService } from './smtpConfig.js';
 import { attachStorefrontDiscounts } from './storefrontPricing.js';
@@ -31,6 +32,7 @@ export function createApp(prisma, {
   }));
   app.use('/api/moderation', createModerationRouter(prisma, authConfig));
   app.use('/api/sales/invoices', createSalesInvoiceRouter(prisma, authConfig));
+  app.use('/api/sales/reports', createSalesReportRouter(prisma, authConfig));
   app.use('/api', createReturnRouter(prisma, authConfig));
   app.use('/api', createReviewRouter(prisma, authConfig));
   app.use('/api', createOrderHistoryRouter(prisma, authConfig, {

@@ -1,0 +1,6 @@
+/* Printing from the sales invoice screen prints only the opened invoice. */
+@media print {
+  nav, footer, .sales-no-print { display: none !important; }
+  .sales-invoices h1 { display: none; }
+  .sales-invoice-detail { border: 0 !important; margin: 0 !important; padding: 0 !important; }
+}

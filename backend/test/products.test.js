@@ -19,6 +19,8 @@ before(async () => {
       if (fail) throw new Error('database unavailable');
       return catalog;
     } },
+    // No active discounts: the storefront attaches campaign prices to every list.
+    campaignItem: { findMany: async () => [] },
   };
   server = createTestApp(fakePrisma).listen(0, '127.0.0.1');
   await new Promise((resolve) => server.once('listening', resolve));

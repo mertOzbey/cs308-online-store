@@ -12,7 +12,10 @@ const saved = Object.fromEntries(SMTP_KEYS.map((key) => [key, process.env[key]])
 const localTestSmtp = {
   SMTP_MODE: 'test', SMTP_HOST: '127.0.0.1', SMTP_PORT: '1025', SMTP_FROM: 'Sulina Demo <no-reply@sulina.test>',
 };
-const fakePrisma = { product: { findMany: async () => [{ id: 1, name: 'Lamp' }] } };
+const fakePrisma = {
+  product: { findMany: async () => [{ id: 1, name: 'Lamp' }] },
+  campaignItem: { findMany: async () => [] },
+};
 
 function useSmtpEnv(values) {
   for (const key of SMTP_KEYS) delete process.env[key];

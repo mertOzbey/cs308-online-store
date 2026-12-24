@@ -183,3 +183,30 @@ it('explains forbidden access and load failures with a retry', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
   await waitFor(() => expect(screen.getByRole('heading', { name: 'Velvet Lipstick' })).toBeInTheDocument())
 })
+
+it('keeps the discount confirmation visible after the list refreshes', async () => {
+  const fetchMock = globalThis.fetch
+  let applied = false
+  vi.stubGlobal('fetch', vi.fn(async (url, options = {}) => {
+    if (url === '/api/admin/catalog/discounts' && options.method === 'POST') {
+      applied = true
+      return reply({ id: 4, rate: '25.00', state: 'active', items: [{ productId: listed.id }] }, 201)
+    }
+    if (url === '/api/admin/catalog/discounts' && options.method === 'GET') {
+      return reply(applied ? [{ id: 4, rate: '25.00', state: 'active', items: [{ productId: listed.id }] }] : [])
+    }
+    return fetchMock(url, options)
+  }))
+  render(<MemoryRouter><SalesPricingPage /></MemoryRouter>)
+  const row = (await screen.findByRole('heading', { name: listed.name })).closest('li')
+  fireEvent.click(within(row).getByLabelText('Include in discount selection'))
+  fireEvent.change(screen.getByLabelText('Discount rate (%)'), { target: { value: '25' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Apply to 1 product(s)' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
+  // The success notice survives the refresh that follows the campaign change.
+  expect(await screen.findByText('Discount applied at 25.00% on 1 product(s).')).toBeInTheDocument()
+  await waitFor(() => expect(globalThis.fetch.mock.calls.filter(([url]) => url === '/api/admin/catalog/pricing').length).toBeGreaterThan(1))
+  expect(screen.getByText('Discount applied at 25.00% on 1 product(s).')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Refresh' }))
+  await waitFor(() => expect(screen.queryByText('Discount applied at 25.00% on 1 product(s).')).not.toBeInTheDocument())
+})

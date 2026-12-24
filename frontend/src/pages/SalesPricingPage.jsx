@@ -91,8 +91,9 @@ export default function SalesPricingPage() {
   })
   const validPreview = previewLines.length > 0 && previewLines.every((line) => line.nextPrice)
 
-  function reload() {
-    setNotice('')
+  // After a successful campaign change the list refreshes but keeps the success notice.
+  function reload({ keepNotice = false } = {}) {
+    if (!keepNotice) setNotice('')
     setRowErrors({})
     setDiscountError('')
     setSelected(new Set())
@@ -188,7 +189,7 @@ export default function SalesPricingPage() {
         setNotice('Discount campaign ended and normal prices were restored where possible.')
       }
       setPendingConfirm(null)
-      reload()
+      reload({ keepNotice: true })
     } catch (error) {
       if (error.status === 401 || error.status === 403) {
         setAccessStatus(error.status)
@@ -216,7 +217,7 @@ export default function SalesPricingPage() {
       {!accessStatus && loadError && (
         <div className="sales-pricing__error" role="alert">
           <p className="mb-2">{loadError.message}</p>
-          <button type="button" className="btn btn-outline-primary btn-sm" onClick={reload}>Try again</button>
+          <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => reload()}>Try again</button>
         </div>
       )}
 
@@ -291,7 +292,7 @@ export default function SalesPricingPage() {
               <input type="search" className="form-control" placeholder="Search name, serial or model"
                 value={query} onChange={(event) => setQuery(event.target.value)} />
             </label>
-            <button type="button" className="btn btn-link btn-sm" onClick={reload}>Refresh</button>
+            <button type="button" className="btn btn-link btn-sm" onClick={() => reload()}>Refresh</button>
           </div>
 
           {products.length === 0 && (

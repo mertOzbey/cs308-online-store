@@ -1,9 +1,33 @@
-# SCRUM-38 discount campaigns (model and calculation engine)
+# SCRUM-38 discount campaigns
 
-This change adds the durable campaign model and a tested domain service. It does
-not add an HTTP endpoint, UI or email yet. A later change exposes the service to
-sales managers, and the notification change plugs into the transaction hook
-described below.
+The durable campaign model and domain service live in `backend/src/campaignService.js`.
+Sales managers call the HTTP API below; successful applies enqueue favorite-customer
+digests through `applyCampaignWithNotifications` (see
+[SCRUM-39 notifications](scrum-39-45-notifications.md)).
+
+## HTTP API (SALES_MANAGER, trusted Origin, `Cache-Control: no-store`)
+
+| Method | Path | Body | Response |
+| --- | --- | --- | --- |
+| `POST` | `/api/admin/catalog/discounts` | `{ idempotencyKey, rate, products:[{ productId, previousPrice }] }` | `201` on first apply, `200` on replay; campaign DTO |
+| `GET` | `/api/admin/catalog/discounts` | | Up to 50 campaigns, newest first |
+| `POST` | `/api/admin/catalog/discounts/:id/end` | empty JSON object optional | Ended campaign DTO |
+
+`CampaignError` codes map to HTTP as documented in the errors table below. While a
+product is in an active campaign, `PUT /api/admin/catalog/products/:id/price` answers
+`409` with `PRODUCT_IN_ACTIVE_CAMPAIGN`.
+
+## Storefront DTO
+
+Listed products in `GET /api/products` and `GET /api/products/:id` may include:
+
+```json
+"discount": { "originalPrice": "100.00", "rate": "25.00" }
+```
+
+`price` is always the amount checkout charges. Recipient emails and outbox payloads
+are never exposed on public routes. `POST /api/cart/validate` adds `unitPrice` per
+listed line so clients can refresh stale cart prices.
 
 ## Model
 

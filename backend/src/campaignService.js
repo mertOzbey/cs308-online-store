@@ -144,6 +144,15 @@ export async function applyCampaign(db, input, { afterApply } = {}) {
   }
 }
 
+export async function listCampaigns(db, { limit = 50 } = {}) {
+  const campaigns = await db.campaign.findMany({
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    take: Math.min(Math.max(limit, 1), 50),
+    include,
+  });
+  return campaigns.map(campaignDto);
+}
+
 // Ending is idempotent. A price someone changed during the campaign is kept and reported as not restored.
 export async function endCampaign(db, input) {
   const { campaignId, ...extra } = isPlainObject(input) ? input : {};

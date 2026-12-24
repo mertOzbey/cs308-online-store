@@ -5,6 +5,7 @@ import { createSessionService } from './sessions.js';
 import { parseProductId } from './reviewRoutes.js';
 import { createInvoiceDocuments } from './invoicePdf.js';
 import { invoiceOrderInclude } from './invoiceData.js';
+import { createDiscountAdminRouter } from './discountAdminRoutes.js';
 
 const textFields = ['name', 'model', 'serialNumber', 'description', 'warrantyStatus', 'distributorInformation'];
 const validStock = value => Number.isInteger(value) && value >= 0 && value <= 2147483647;
@@ -16,10 +17,11 @@ const PRICEABLE_STATES = ['awaiting_price', 'listed'];
 const pricingSelect = { id: true, name: true, model: true, serialNumber: true, price: true,
   stockQuantity: true, listingState: true, category: { select: { name: true } } };
 
-export function createCatalogAdminRouter(db, config) {
+export function createCatalogAdminRouter(db, config, options = {}) {
   const router = Router();
   const sessions = createSessionService(db, { ttlSeconds: config.ttlSeconds });
   router.use(createAuthentication(sessions, config).requireAuth);
+  router.use(createDiscountAdminRouter(db, config, options));
   router.param('id', (req, res, next, raw) => {
     const id = parseProductId(raw);
     if (!id) return res.status(400).json({ error: 'Invalid identifier.' });
@@ -44,6 +46,17 @@ export function createCatalogAdminRouter(db, config) {
     }
     if (!validAmount(previousPrice)) {
       return res.status(400).json({ error: 'Refresh the product list and try again.' });
+    }
+    const activeDiscount = await db.campaignItem.findFirst({
+      where: { productId: res.locals.id, endedAt: null },
+      select: { campaignId: true },
+    });
+    if (activeDiscount) {
+      return res.status(409).json({
+        code: 'PRODUCT_IN_ACTIVE_CAMPAIGN',
+        error: 'This product is in an active discount campaign. End the campaign before changing its price.',
+        campaignId: activeDiscount.campaignId,
+      });
     }
     const where = { id: res.locals.id, listingState: { in: PRICEABLE_STATES }, price: previousPrice };
     const result = await db.product.updateMany({ where, data: { price, listingState: 'listed' } });

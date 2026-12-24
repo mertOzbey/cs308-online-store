@@ -2,14 +2,17 @@ import { createApp } from './app.js';
 import { prisma } from './db.js';
 import { createConfiguredNotificationDispatcher, startNotificationWorker } from './notificationWorker.js';
 
-const app = createApp(prisma);
 const dispatcher = createConfiguredNotificationDispatcher(prisma);
+let notifications;
+const app = createApp(prisma, {
+  notificationWake: () => notifications?.wake(),
+});
 const port = 3000;
 
 const server = app.listen(port, () => {
   console.log(`Server is running at http://localhost:${port}`);
 });
-const notifications = startNotificationWorker(dispatcher);
+notifications = startNotificationWorker(dispatcher);
 
 let isShuttingDown = false;
 

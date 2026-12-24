@@ -1,7 +1,8 @@
 import ProductImage from './ProductImage.jsx';
 import { FavoriteControl } from './Favorites.jsx';
 import { Link } from 'react-router-dom';
-import { formatPrice, getStockStatus } from '../utils/productFormat.js';
+import { getStockStatus } from '../utils/productFormat.js';
+import ProductPrice from './ProductPrice.jsx';
 import './ProductCard.css';
 
 // One product tile in the listing grid. Field names match the Prisma Product
@@ -33,7 +34,7 @@ export default function ProductCard({ product, onAddToCart, cartBusy = false, sh
 
       <div className="product-card__footer">
         <div>
-          <p className="product-card__price">{formatPrice(product.price)}</p>
+          <ProductPrice product={product} className="product-card__price" />
           <p className={`product-card__stock product-card__stock--${stock.level}`}>
             {stock.label}
           </p>

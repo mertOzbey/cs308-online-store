@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { validateCart } from '../api/cart.js';
+import { toFixedPrice } from '../api/pricing.js';
 import { loadGuestCart, saveGuestCart, loadAccountCart, saveAccountCart } from '../utils/cartStorage.js';
 
 function stockMessage(result, items) {
@@ -60,15 +61,22 @@ export function useCart() {
     try {
       const result = await validateCart(proposedItems);
       if (startedAt !== revision.current) return false;
+      const repriced = proposedItems.map((item) => {
+        const line = result.items.find((entry) => entry.productId === item.product.id);
+        if (!line?.unitPrice || toFixedPrice(item.product.price) === toFixedPrice(line.unitPrice)) return item;
+        const { discount: _removed, ...product } = item.product;
+        return { ...item, product: { ...product, price: line.unitPrice } };
+      });
+
       if (!result.valid) {
         // Let users fix one shortage at a time without accepting an invalid target quantity.
         const correctionAccepted = correctionProductId !== null && result.items.some((item) =>
           item.productId === correctionProductId && item.reason === null);
-        if (save && correctionAccepted) setItems(proposedItems);
-        setMessage(stockMessage(result, proposedItems) || 'Cart stock is unavailable. Please try again.');
+        if (save && correctionAccepted) setItems(repriced);
+        setMessage(stockMessage(result, repriced) || 'Cart stock is unavailable. Please try again.');
         return correctionAccepted;
       }
-      if (save) setItems(proposedItems);
+      if (save) setItems(repriced);
       setMessage(successMessage);
       return true;
     } catch {

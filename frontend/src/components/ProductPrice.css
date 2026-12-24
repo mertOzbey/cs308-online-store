@@ -1,0 +1,33 @@
+.product-price {
+  margin: 0;
+  font-weight: 700;
+}
+
+.product-price--discount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.product-price__current {
+  margin: 0;
+  font-weight: 700;
+  color: var(--color-burgundy);
+}
+
+.product-price__original {
+  margin: 0;
+  text-decoration: line-through;
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.product-price__badge {
+  background: #fdebec;
+  color: #8a1f2b;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}

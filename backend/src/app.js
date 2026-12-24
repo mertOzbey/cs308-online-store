@@ -13,14 +13,16 @@ import { createReviewRouter } from './reviewRoutes.js';
 import { createSalesInvoiceRouter } from './salesInvoiceRoutes.js';
 import { createReturnRouter } from './returnRoutes.js';
 import { createConfiguredInvoiceEmailService } from './smtpConfig.js';
+import { attachStorefrontDiscounts } from './storefrontPricing.js';
 
 export function createApp(prisma, {
   authConfig = readAuthConfig(),
   invoiceEmailService = createConfiguredInvoiceEmailService(prisma),
+  notificationWake,
 } = {}) {
   const app = express();
   app.use(express.json({ limit: '16kb' }));
-  app.use('/api/admin/catalog', createCatalogAdminRouter(prisma, authConfig));
+  app.use('/api/admin/catalog', createCatalogAdminRouter(prisma, authConfig, { notificationWake }));
   app.use('/api/auth', createAuthRouter(prisma, authConfig));
   app.use('/api/favorites', createFavoritesRouter(prisma, authConfig));
   app.use('/api/deliveries', createDeliveryRouter(prisma, authConfig));
@@ -50,7 +52,7 @@ export function createApp(prisma, {
     }
     try {
       const products = await prisma.product.findMany({ ...args, where: { ...args.where, listingState: 'listed' } });
-      res.json(products);
+      res.json(await attachStorefrontDiscounts(prisma, products));
     } catch {
       console.error('Failed to retrieve products.');
       res.status(500).json({ error: 'Products could not be retrieved.' });
@@ -83,7 +85,7 @@ export function createApp(prisma, {
     try {
       const products = ids.length ? await prisma.product.findMany({
         where: { listingState: 'listed', id: { in: ids } },
-        select: { id: true, stockQuantity: true },
+        select: { id: true, stockQuantity: true, price: true },
       }) : [];
       return res.json(validateCartStock(items, products));
     } catch {

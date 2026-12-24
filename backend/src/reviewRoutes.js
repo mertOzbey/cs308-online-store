@@ -3,6 +3,7 @@ import { createAuthentication } from './authentication.js';
 import { requireRoles } from './authorization.js';
 import { canReviewProduct } from './reviewEligibility.js';
 import { createSessionService } from './sessions.js';
+import { attachStorefrontDiscounts } from './storefrontPricing.js';
 
 // SCRUM-97: rating and comment submission, plus the public product reads that use them.
 // Ratings count toward the average immediately; comments stay hidden until approved (SCRUM-101).
@@ -78,7 +79,8 @@ export function createReviewRouter(db, config) {
     const product = id && await db.product.findUnique({ where: { id, listingState: 'listed' }, include: { category: true } });
     if (!product) return res.status(404).json({ error: 'Product not found.' });
     const [withSummary] = await withRatingSummaries(db, [product]);
-    res.json(withSummary);
+    const [priced] = await attachStorefrontDiscounts(db, [withSummary]);
+    res.json(priced);
   });
 
   // Public: only approved comments, never pending or rejected text.

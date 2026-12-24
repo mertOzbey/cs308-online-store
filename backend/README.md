@@ -351,6 +351,9 @@ managers and support agents get 403. Responses are sent with `Cache-Control: no-
 | --- | --- |
 | `GET /api/admin/catalog/pricing` | `listed` and `awaiting_price` products, awaiting first: `[{ id, name, model, serialNumber, price, stockQuantity, listingState, category: { name } }]` |
 | `PUT /api/admin/catalog/products/:id/price` | Body `{ "price": "149.90", "previousPrice": "0.00" }`; 200 with the updated product |
+| `GET /api/admin/catalog/discounts` | Recent campaigns (campaign DTO array) |
+| `POST /api/admin/catalog/discounts` | Body `{ "idempotencyKey": "<uuid>", "rate": "25", "products": [{ "productId": 1, "previousPrice": "100.00" }] }`; `201` or replay `200` |
+| `POST /api/admin/catalog/discounts/:id/end` | Ends an active campaign; returns the campaign DTO |
 
 - `price` is a positive TRY string with at most 10 integer digits and two decimals
   (`Decimal(12,2)`). Numbers, zero, negatives, exponents, commas, spaces and extra

@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { listPricingProducts, toFixedPrice, updateProductPrice, validatePriceInput } from '../api/pricing.js'
+import { applyDiscountCampaign, endDiscountCampaign, listDiscountCampaigns } from '../api/discounts.js'
 import { formatPrice } from '../utils/productFormat.js'
+import { previewDiscountedPrice } from '../utils/discountPreview.js'
 import './SalesPricingPage.css'
 
 const FILTERS = [
@@ -30,6 +32,7 @@ export default function SalesPricingPage() {
   const [result, setResult] = useState(null)
   const [attempt, setAttempt] = useState(0)
   const [products, setProducts] = useState([])
+  const [campaigns, setCampaigns] = useState([])
   const [drafts, setDrafts] = useState({})
   const [rowErrors, setRowErrors] = useState({})
   const [savingId, setSavingId] = useState(null)
@@ -37,13 +40,22 @@ export default function SalesPricingPage() {
   const [accessStatus, setAccessStatus] = useState(null)
   const [filter, setFilter] = useState('all')
   const [query, setQuery] = useState('')
+  const [selected, setSelected] = useState(() => new Set())
+  const [discountRate, setDiscountRate] = useState('')
+  const [discountBusy, setDiscountBusy] = useState(false)
+  const [discountError, setDiscountError] = useState('')
+  const [pendingConfirm, setPendingConfirm] = useState(null)
 
   useEffect(() => {
     const controller = new AbortController()
-    listPricingProducts(controller.signal)
-      .then((rows) => {
+    Promise.all([
+      listPricingProducts(controller.signal),
+      listDiscountCampaigns(controller.signal),
+    ])
+      .then(([rows, discountRows]) => {
         if (controller.signal.aborted) return
         setProducts(rows)
+        setCampaigns(discountRows)
         setResult({ attempt })
       })
       .catch((error) => {
@@ -54,6 +66,15 @@ export default function SalesPricingPage() {
     return () => controller.abort()
   }, [attempt])
 
+  const activeCampaigns = useMemo(() => campaigns.filter((campaign) => campaign.state === 'active'), [campaigns])
+  const discountedProductIds = useMemo(() => {
+    const ids = new Set()
+    for (const campaign of activeCampaigns) {
+      for (const item of campaign.items) ids.add(item.productId)
+    }
+    return ids
+  }, [activeCampaigns])
+
   const loading = result?.attempt !== attempt
   const loadError = !loading ? result?.error : null
   const awaitingCount = products.filter((product) => product.listingState === 'awaiting_price').length
@@ -62,9 +83,19 @@ export default function SalesPricingPage() {
     (filter === 'all' || product.listingState === filter) &&
     (!search || `${product.name} ${product.serialNumber} ${product.model}`.toLowerCase().includes(search)))
 
+  const selectedProducts = products.filter((product) => selected.has(product.id))
+  const previewLines = selectedProducts.map((product) => {
+    const previousPrice = toFixedPrice(product.price)
+  const nextPrice = previewDiscountedPrice(previousPrice, discountRate.trim())
+    return { product, previousPrice, nextPrice }
+  })
+  const validPreview = previewLines.length > 0 && previewLines.every((line) => line.nextPrice)
+
   function reload() {
     setNotice('')
     setRowErrors({})
+    setDiscountError('')
+    setSelected(new Set())
     setAttempt((value) => value + 1)
   }
 
@@ -75,11 +106,27 @@ export default function SalesPricingPage() {
   function dropProduct(id) {
     setProducts((rows) => rows.filter((row) => row.id !== id))
     setDrafts(({ [id]: _removed, ...rest }) => rest)
+    setSelected((current) => {
+      if (!current.has(id)) return current
+      const next = new Set(current)
+      next.delete(id)
+      return next
+    })
+  }
+
+  function toggleSelected(product) {
+    if (product.listingState !== 'listed' || discountedProductIds.has(product.id)) return
+    setSelected((current) => {
+      const next = new Set(current)
+      if (next.has(product.id)) next.delete(product.id)
+      else next.add(product.id)
+      return next
+    })
   }
 
   async function handleSave(event, product) {
     event.preventDefault()
-    if (savingId !== null) return
+    if (savingId !== null || discountedProductIds.has(product.id)) return
     const draft = drafts[product.id] ?? ''
     const checked = validatePriceInput(draft)
     if (checked.error) {
@@ -100,6 +147,10 @@ export default function SalesPricingPage() {
     } catch (error) {
       if (error.status === 401 || error.status === 403) {
         setAccessStatus(error.status)
+      } else if (error.code === 'PRODUCT_IN_ACTIVE_CAMPAIGN') {
+        setRowErrors((errors) => ({ ...errors, [product.id]:
+          'This product is discounted. End the campaign before changing its price.' }))
+        setAttempt((value) => value + 1)
       } else if (error.code === 'PRICE_CONFLICT' && error.product) {
         replaceProduct(error.product)
         setRowErrors((errors) => ({ ...errors, [product.id]:
@@ -115,12 +166,46 @@ export default function SalesPricingPage() {
     }
   }
 
+  async function confirmDiscountAction() {
+    if (!pendingConfirm || discountBusy) return
+    setDiscountBusy(true)
+    setDiscountError('')
+    try {
+      if (pendingConfirm.type === 'apply') {
+        const campaign = await applyDiscountCampaign({
+          idempotencyKey: crypto.randomUUID(),
+          rate: discountRate.trim(),
+          products: previewLines.map(({ product, previousPrice }) => ({
+            productId: product.id,
+            previousPrice,
+          })),
+        })
+        setNotice(`Discount applied at ${campaign.rate}% on ${campaign.items.length} product(s).`)
+        setDiscountRate('')
+        setSelected(new Set())
+      } else {
+        await endDiscountCampaign(pendingConfirm.campaignId)
+        setNotice('Discount campaign ended and normal prices were restored where possible.')
+      }
+      setPendingConfirm(null)
+      reload()
+    } catch (error) {
+      if (error.status === 401 || error.status === 403) {
+        setAccessStatus(error.status)
+      } else {
+        setDiscountError(error.message)
+      }
+    } finally {
+      setDiscountBusy(false)
+    }
+  }
+
   return (
     <section className="sales-pricing" aria-labelledby="sales-pricing-title">
       <p className="sales-pricing__eyebrow">SALES MANAGER</p>
       <h1 id="sales-pricing-title">Pricing</h1>
       <p className="sales-pricing__intro">
-        Set the first price to publish new products, or update the price of listed products.
+        Set the first price to publish new products, update listed prices, or run a temporary discount campaign.
         Prices are in Turkish lira. Past orders and invoices keep the price that was paid.
       </p>
 
@@ -138,6 +223,57 @@ export default function SalesPricingPage() {
       {!accessStatus && !loading && !loadError && (
         <>
           {notice && <p className="sales-pricing__notice" role="status">{notice}</p>}
+          {discountError && <div className="sales-pricing__error" role="alert"><p className="mb-0">{discountError}</p></div>}
+
+          <section className="sales-pricing__discounts" aria-labelledby="sales-discounts-title">
+            <h2 id="sales-discounts-title">Discount campaigns</h2>
+            {activeCampaigns.length === 0 ? (
+              <p className="sales-pricing__hint">No active discounts.</p>
+            ) : (
+              <ul className="sales-pricing__campaigns">
+                {activeCampaigns.map((campaign) => (
+                  <li key={campaign.id}>
+                    <div>
+                      <strong>{campaign.rate}%</strong>
+                      <span> · {campaign.items.length} product(s)</span>
+                    </div>
+                    <button type="button" className="btn btn-outline-danger btn-sm" disabled={discountBusy}
+                      onClick={() => setPendingConfirm({ type: 'end', campaignId: campaign.id })}>
+                      End campaign
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <div className="sales-pricing__discount-form">
+              <label>
+                Discount rate (%)
+                <input className="form-control" inputMode="decimal" value={discountRate}
+                  disabled={discountBusy} placeholder="25"
+                  onChange={(event) => setDiscountRate(event.target.value)} />
+              </label>
+              <button type="button" className="btn btn-primary" disabled={discountBusy || !validPreview}
+                onClick={() => setPendingConfirm({ type: 'apply' })}>
+                {discountBusy ? 'Working…' : `Apply to ${selected.size} product(s)`}
+              </button>
+            </div>
+
+            {selectedProducts.length > 0 && (
+              <ul className="sales-pricing__preview">
+                {previewLines.map(({ product, previousPrice, nextPrice }) => (
+                  <li key={product.id}>
+                    <span>{product.name}</span>
+                    <span>
+                      {formatPrice(previousPrice)}
+                      {' → '}
+                      {nextPrice ? formatPrice(nextPrice) : 'Invalid rate'}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
 
           <div className="sales-pricing__toolbar">
             <div className="sales-pricing__filters" role="group" aria-label="Filter by status">
@@ -168,10 +304,12 @@ export default function SalesPricingPage() {
           <ul className="sales-pricing__list">
             {visible.map((product) => {
               const awaiting = product.listingState === 'awaiting_price'
+              const discounted = discountedProductIds.has(product.id)
               const saving = savingId === product.id
               const inputId = `price-${product.id}`
               const errorId = `price-error-${product.id}`
               const rowError = rowErrors[product.id]
+              const checked = selected.has(product.id)
               return (
                 <li key={product.id} className="sales-price-card" data-state={product.listingState}>
                   <div className="sales-price-card__header">
@@ -183,7 +321,7 @@ export default function SalesPricingPage() {
                       </p>
                     </div>
                     <span className="sales-price-card__state" data-state={product.listingState}>
-                      {awaiting ? 'Awaiting price' : 'Listed'}
+                      {awaiting ? 'Awaiting price' : discounted ? 'Discounted' : 'Listed'}
                     </span>
                   </div>
 
@@ -198,15 +336,23 @@ export default function SalesPricingPage() {
                     </div>
                   </dl>
 
+                  {!awaiting && (
+                    <label className="sales-price-card__select">
+                      <input type="checkbox" checked={checked} disabled={discountBusy || discounted}
+                        onChange={() => toggleSelected(product)} />
+                      Include in discount selection
+                    </label>
+                  )}
+
                   <form className="sales-price-card__form" onSubmit={(event) => handleSave(event, product)} noValidate>
                     <label htmlFor={inputId}>{awaiting ? 'First price (TRY)' : 'New price (TRY)'}</label>
                     <div className="sales-price-card__controls">
                       <input id={inputId} className={`form-control ${rowError ? 'is-invalid' : ''}`}
                         inputMode="decimal" autoComplete="off" placeholder={awaiting ? '0.00' : toFixedPrice(product.price)}
-                        value={drafts[product.id] ?? ''} disabled={saving}
+                        value={drafts[product.id] ?? ''} disabled={saving || discounted}
                         aria-invalid={Boolean(rowError)} aria-describedby={rowError ? errorId : undefined}
                         onChange={(event) => setDrafts((values) => ({ ...values, [product.id]: event.target.value }))} />
-                      <button type="submit" className="btn btn-primary" disabled={savingId !== null}>
+                      <button type="submit" className="btn btn-primary" disabled={savingId !== null || discounted}>
                         {saving ? 'Saving…' : awaiting ? 'Publish with price' : 'Update price'}
                       </button>
                     </div>
@@ -217,6 +363,27 @@ export default function SalesPricingPage() {
             })}
           </ul>
         </>
+      )}
+
+      {pendingConfirm && (
+        <div className="sales-pricing__confirm" role="dialog" aria-modal="true" aria-labelledby="sales-pricing-confirm">
+          <div className="sales-pricing__confirm-card">
+            <h2 id="sales-pricing-confirm">{pendingConfirm.type === 'apply' ? 'Apply discount?' : 'End campaign?'}</h2>
+            <p>
+              {pendingConfirm.type === 'apply'
+                ? `Apply ${discountRate.trim()}% to ${selected.size} listed product(s)? Customers will see the new price immediately.`
+                : 'End this campaign and restore the original prices where they have not changed?'}
+            </p>
+            <div className="sales-pricing__confirm-actions">
+              <button type="button" className="btn btn-outline-secondary" disabled={discountBusy}
+                onClick={() => setPendingConfirm(null)}>Cancel</button>
+              <button type="button" className="btn btn-primary" disabled={discountBusy}
+                onClick={confirmDiscountAction}>
+                {discountBusy ? 'Working…' : 'Confirm'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </section>
   )

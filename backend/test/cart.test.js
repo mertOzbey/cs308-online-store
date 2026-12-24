@@ -29,11 +29,14 @@ let catalog = [];
 let fail = false;
 let lastQuery;
 before(async () => {
-  const app = createTestApp({ product: { findMany: async (query) => {
-    lastQuery = query;
-    if (fail) throw new Error('database unavailable');
-    return catalog;
-  } } });
+  const app = createTestApp({
+    product: { findMany: async (query) => {
+      lastQuery = query;
+      if (fail) throw new Error('database unavailable');
+      return catalog;
+    } },
+    campaignItem: { findMany: async () => [] },
+  });
   server = app.listen(0, '127.0.0.1');
   await new Promise((resolve) => server.once('listening', resolve));
   baseUrl = `http://127.0.0.1:${server.address().port}`;
@@ -47,17 +50,18 @@ function post(body) {
 }
 
 test('HTTP stock check reads current stock and ignores client-supplied stock values', async () => {
-  catalog = [{ id: 1, stockQuantity: 2 }, { id: 2, stockQuantity: 0 }];
+  catalog = [{ id: 1, stockQuantity: 2, price: '9.99' }, { id: 2, stockQuantity: 0, price: '4.50' }];
   const body = { items: [{ productId: 1, quantity: 2, stockQuantity: 999 }, { productId: 2, quantity: 1 }, { productId: 3, quantity: 1 }] };
   const response = await post(body);
   assert.equal(response.status, 200);
-  assert.deepEqual(lastQuery, { where: { listingState: 'listed', id: { in: [1, 2, 3] } }, select: { id: true, stockQuantity: true } });
+  assert.deepEqual(lastQuery, { where: { listingState: 'listed', id: { in: [1, 2, 3] } },
+    select: { id: true, stockQuantity: true, price: true } });
   assert.deepEqual(await response.json(), { valid: false, items: [
-    { productId: 1, requestedQuantity: 2, availableQuantity: 2, reason: null },
-    { productId: 2, requestedQuantity: 1, availableQuantity: 0, reason: 'OUT_OF_STOCK' },
+    { productId: 1, requestedQuantity: 2, availableQuantity: 2, reason: null, unitPrice: '9.99' },
+    { productId: 2, requestedQuantity: 1, availableQuantity: 0, reason: 'OUT_OF_STOCK', unitPrice: '4.50' },
     { productId: 3, requestedQuantity: 1, availableQuantity: 0, reason: 'PRODUCT_NOT_FOUND' },
   ] });
-  catalog = [{ id: 1, stockQuantity: 1 }];
+  catalog = [{ id: 1, stockQuantity: 1, price: '9.99' }];
   const updated = await post({ items: [{ productId: 1, quantity: 2 }] });
   assert.equal((await updated.json()).items[0].reason, 'INSUFFICIENT_STOCK');
 });
@@ -84,6 +88,6 @@ test('HTTP database failures do not report stock as available', async () => {
 test('existing product API keeps its catalog contract', async () => {
   catalog = [{ id: 1, name: 'Product', category: { id: 1, name: 'Category' } }];
   const response = await fetch(`${baseUrl}/api/products`);
-  assert.deepEqual(await response.json(), catalog);
+  assert.deepEqual(await response.json(), catalog.map((entry) => ({ ...entry })));
   assert.deepEqual(lastQuery, { where: { listingState: 'listed' }, include: { category: true }, orderBy: { id: 'asc' } });
 });

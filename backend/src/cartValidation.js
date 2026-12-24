@@ -1,3 +1,5 @@
+const formatUnitPrice = (value) => (typeof value?.toFixed === 'function' ? value.toFixed(2) : String(value));
+
 // Validate against current catalog stock; this does not reserve inventory.
 export function parseCartItems(body) {
   if (!body || !Array.isArray(body.items) || body.items.length > 100) {
@@ -24,7 +26,10 @@ export function validateCartStock(items, products) {
     const reason = !product ? 'PRODUCT_NOT_FOUND'
       : availableQuantity === 0 ? 'OUT_OF_STOCK'
         : quantity > availableQuantity ? 'INSUFFICIENT_STOCK' : null;
-    return { productId, requestedQuantity: quantity, availableQuantity, reason };
+    return {
+      productId, requestedQuantity: quantity, availableQuantity, reason,
+      ...(product ? { unitPrice: formatUnitPrice(product.price) } : {}),
+    };
   });
   return { valid: results.every((item) => item.reason === null), items: results };
 }

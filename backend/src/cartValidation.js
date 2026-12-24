@@ -28,7 +28,8 @@ export function validateCartStock(items, products) {
         : quantity > availableQuantity ? 'INSUFFICIENT_STOCK' : null;
     return {
       productId, requestedQuantity: quantity, availableQuantity, reason,
-      ...(product ? { unitPrice: formatUnitPrice(product.price) } : {}),
+      // Only when the caller selected the price (cart re-quote); never send the text "undefined".
+      ...(product?.price != null ? { unitPrice: formatUnitPrice(product.price) } : {}),
     };
   });
   return { valid: results.every((item) => item.reason === null), items: results };

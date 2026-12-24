@@ -44,6 +44,7 @@ function Navbar({ cartItemCount = 0, account, onSignOut }) {
         <NavLink to="/sales" end>Pricing</NavLink>
         <NavLink to="/sales/returns">Returns</NavLink>
         <NavLink to="/sales/invoices">Invoices</NavLink>
+        <NavLink to="/sales/reports">Reports</NavLink>
         <NavLink to="/products">Storefront</NavLink>
         <span className="ms-auto small">{account.name}</span>
         <button className="btn btn-sm btn-outline-primary" onClick={handleSignOut} disabled={signingOut}>Sign out</button>

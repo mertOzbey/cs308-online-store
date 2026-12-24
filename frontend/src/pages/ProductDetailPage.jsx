@@ -4,7 +4,8 @@ import ProductReviews from '../components/ProductReviews.jsx'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { fetchProductDetail } from '../api/reviews.js'
-import { formatPrice, getStockStatus } from '../utils/productFormat.js'
+import { getStockStatus } from '../utils/productFormat.js'
+import ProductPrice from '../components/ProductPrice.jsx'
 import './ProductDetailPage.css'
 
 export default function ProductDetailPage({
@@ -82,9 +83,7 @@ export default function ProductDetailPage({
           <h1>{product.name}</h1>
           <p>{product.description}</p>
 
-          <p className="detail-price">
-            {formatPrice(product.price)}
-          </p>
+          <ProductPrice product={product} className="detail-price" />
 
           <p className="detail-stock">{stock.label}</p>
 

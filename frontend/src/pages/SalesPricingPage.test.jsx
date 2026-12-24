@@ -25,6 +25,7 @@ beforeEach(() => {
   priceRequests = []
   vi.stubGlobal('fetch', vi.fn(async (url, options = {}) => {
     if (url === '/api/admin/catalog/pricing') return listReply()
+    if (url === '/api/admin/catalog/discounts' && options.method === 'GET') return reply([])
     if (url.startsWith('/api/admin/catalog/products/') && options.method === 'PUT') {
       priceRequests.push({ url, body: JSON.parse(options.body) })
       return priceReplies.shift()()

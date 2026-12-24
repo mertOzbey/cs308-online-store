@@ -66,6 +66,107 @@
   flex: 1 1 220px;
 }
 
+.sales-pricing__discounts {
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 24px;
+  background: #fffaf8;
+}
+
+.sales-pricing__discounts h2 {
+  font-size: 1.2rem;
+  margin-bottom: 12px;
+}
+
+.sales-pricing__hint {
+  color: var(--color-text-muted);
+  margin-bottom: 12px;
+}
+
+.sales-pricing__campaigns {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sales-pricing__campaigns li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+.sales-pricing__discount-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+
+.sales-pricing__discount-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 140px;
+}
+
+.sales-pricing__preview {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.95rem;
+}
+
+.sales-pricing__preview li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sales-price-card__select {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 0.95rem;
+}
+
+.sales-pricing__confirm {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 12, 14, 0.45);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  z-index: 20;
+}
+
+.sales-pricing__confirm-card {
+  max-width: 420px;
+  width: 100%;
+  background: var(--color-surface);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+}
+
+.sales-pricing__confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}
+
 .sales-pricing__list {
   list-style: none;
   padding: 0;

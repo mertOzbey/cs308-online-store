@@ -7,7 +7,7 @@ export async function runStaffCli(db, options, write = console.log, fail = conso
     if (!result.created) {
       write('Staff account already exists. Existing credentials and role were preserved.');
     } else {
-      write(`Staff account created: ${result.user.email} (${result.user.role}).`);
+      write(`Staff account created (${result.user.role}).`);
       if (result.generatedPassword) write('Generated password (shown once): ' + result.generatedPassword);
     }
     return 0;

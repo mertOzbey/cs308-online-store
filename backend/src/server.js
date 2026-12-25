@@ -1,7 +1,8 @@
 import { createApp } from './app.js';
-import { prisma } from './db.js';
+import { prisma, verifyPrivateStore } from './db.js';
 import { createConfiguredNotificationDispatcher, startNotificationWorker } from './notificationWorker.js';
 
+await verifyPrivateStore();
 const dispatcher = createConfiguredNotificationDispatcher(prisma);
 let notifications;
 const app = createApp(prisma, {

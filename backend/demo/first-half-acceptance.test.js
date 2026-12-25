@@ -204,11 +204,17 @@ test('first-half acceptance: campaign, favorite mail, purchase, return refund, c
     netRevenue: '75.00', soldCost: '125.00', reversedCost: '87.50', netCost: '37.50', profit: '37.50',
     counts: { orders: 2, voids: 1, refunds: 1 } });
   await desk.getByRole('link', { name: 'Reports' }).click();
+  await desk.getByRole('heading', { name: 'Revenue and profit' }).waitFor();
   await desk.getByLabel('From', { exact: true }).fill(yesterday);
   await desk.getByLabel('To', { exact: true }).fill(today);
-  const [shown] = await Promise.all([desk.waitForResponse(r => r.url().startsWith(origin + '/api/sales/reports?')),
+  const [shown] = await Promise.all([desk.waitForResponse(r => {
+    const url = new URL(r.url());
+    return url.origin === origin && url.pathname === '/api/sales/reports' &&
+      url.searchParams.get('from') === yesterday && url.searchParams.get('to') === today;
+  }),
     desk.getByRole('button', { name: 'Show report' }).click()]);
   assert.deepEqual((await shown.json()).totals, api.totals);
+  await desk.getByRole('status').filter({ hasText: `${yesterday} to ${today} in Istanbul time` }).waitFor();
   const lira = value => new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(value);
   for (const key of ['grossRevenue', 'voidedRevenue', 'refundedRevenue', 'netRevenue', 'netCost', 'profit']) {
     assert.equal((await desk.getByTestId('total-' + key).textContent()).trim(), lira(api.totals[key]), key);

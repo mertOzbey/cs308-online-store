@@ -15,20 +15,25 @@ import { createSalesReportRouter } from './salesReportRoutes.js';
 import { createReturnRouter } from './returnRoutes.js';
 import { createConfiguredInvoiceEmailService } from './smtpConfig.js';
 import { attachStorefrontDiscounts } from './storefrontPricing.js';
+import { createSupportRouter } from './supportRoutes.js';
 
 export function createApp(prisma, {
   authConfig = readAuthConfig(),
   invoiceEmailService = createConfiguredInvoiceEmailService(prisma),
   notificationWake,
+  supportStreamOptions,
 } = {}) {
   const app = express();
+  const support = createSupportRouter(prisma, authConfig, supportStreamOptions);
+  app.locals.closeSupportStreams = support.close;
   app.use('/api', (_req, res, next) => {
     res.set('Cache-Control', 'no-store');
     next();
   });
   app.use(express.json({ limit: '16kb' }));
   app.use('/api/admin/catalog', createCatalogAdminRouter(prisma, authConfig, { notificationWake }));
-  app.use('/api/auth', createAuthRouter(prisma, authConfig));
+  app.use('/api/auth', createAuthRouter(prisma, authConfig, { onIdentityChange: support.onIdentityChange }));
+  app.use('/api/support', support.router);
   app.use('/api/favorites', createFavoritesRouter(prisma, authConfig));
   app.use('/api/deliveries', createDeliveryRouter(prisma, authConfig));
   app.use('/api/checkout', createCheckoutRouter(prisma, authConfig, {

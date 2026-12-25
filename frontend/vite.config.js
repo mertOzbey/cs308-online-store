@@ -9,7 +9,8 @@ export default defineConfig({
     strictPort: true,
     // Forward /api to the Express backend so dev needs no CORS setup.
     proxy: {
-      '/api': 'http://localhost:3000',
+      // Preserve same-origin cookies and long-lived SSE without a proxy timeout.
+      '/api': { target: 'http://localhost:3000', timeout: 0, proxyTimeout: 0 },
     },
   },
 })

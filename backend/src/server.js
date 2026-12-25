@@ -23,6 +23,7 @@ function shutdown() {
 
   console.log('Shutting down server...');
   const stopped = notifications.stop();
+  app.locals.closeSupportStreams();
 
   server.close(async () => {
     try {

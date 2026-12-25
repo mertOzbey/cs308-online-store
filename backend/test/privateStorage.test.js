@@ -22,6 +22,13 @@ test('offline conversion is repeatable and a fresh client reads authenticated sn
   const notice = { kind: 'REFUND', recipient: buyer.email, payload: { note: 'Synthetic message' },
     dedupeKey: randomUUID(), messageId: randomUUID() };
   await raw.notificationOutbox.create({ data: notice });
+  const conversation = await raw.supportConversation.create({ data: {
+    ownerType: 'CUSTOMER', customerId: buyer.id, clientConversationId: randomUUID(),
+  } });
+  const supportText = 'Synthetic support message';
+  await raw.supportMessage.create({ data: {
+    conversationId: conversation.id, sequence: 1, sender: 'owner', clientMessageId: randomUUID(), body: supportText,
+  } });
   assert.equal((await migratePrivateFields(raw)).User.pending, 1);
   assert.equal((await raw.user.findFirst()).name, buyer.name);
   await assert.rejects(migratePrivateFields(raw, '--verify'));
@@ -32,8 +39,8 @@ test('offline conversion is repeatable and a fresh client reads authenticated sn
   await migratePrivateFields(raw, '--verify');
   await verifyPrivateStore(url);
   const stored = JSON.stringify(await Promise.all([raw.user.findMany(), raw.order.findMany(),
-    raw.notificationOutbox.findMany()]));
-  for (const secret of [buyer.name, buyer.email, buyer.homeAddress, buyer.taxId, notice.payload.note]) {
+    raw.notificationOutbox.findMany(), raw.supportMessage.findMany()]));
+  for (const secret of [buyer.name, buyer.email, buyer.homeAddress, buyer.taxId, notice.payload.note, supportText]) {
     assert.ok(!stored.includes(secret));
   }
   assert.deepEqual(await supportProfile(db, buyer.id), { id: buyer.id, name: buyer.name });

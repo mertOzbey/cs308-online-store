@@ -20,7 +20,7 @@ function invalidCredentials(res) {
   return res.status(401).json({ error: 'Invalid email or password.' });
 }
 
-export function createAuthRouter(prisma, config) {
+export function createAuthRouter(prisma, config, { onIdentityChange } = {}) {
   const router = Router();
   const sessions = createSessionService(prisma, { ttlSeconds: config.ttlSeconds });
   const auth = createAuthentication(sessions, config);
@@ -65,6 +65,7 @@ export function createAuthRouter(prisma, config) {
       const user = await users.findSafeById(credentials.id);
       if (!user) return invalidCredentials(res);
       const session = await sessions.issueSession(credentials.id);
+      await onIdentityChange?.(req, res);
       auth.setSessionCookie(res, session);
       return res.json({ user });
     } catch {
@@ -86,6 +87,7 @@ export function createAuthRouter(prisma, config) {
 
     try {
       if (token) await sessions.revokeSession(token);
+      await onIdentityChange?.(req, res);
     } catch {
       console.error('Failed to revoke customer session.');
       return res.status(503).json({ error: 'Logout is temporarily unavailable.' });

@@ -35,6 +35,85 @@ model User {
   returnRequests ReturnRequest[] @relation("ReturnCustomer")
   returnDecisions ReturnRequest[] @relation("ReturnDecider")
   returnReceipts ReturnRequest[] @relation("ReturnReceiver")
+  supportConversations SupportConversation[] @relation("SupportCustomer")
+  supportClaims SupportConversation[] @relation("SupportAgent")
+}
+
+enum SupportOwnerType {
+  GUEST
+  CUSTOMER
+}
+
+enum SupportStatus {
+  waiting
+  claimed
+  closed
+}
+
+enum SupportSender {
+  owner
+  agent
+}
+
+model SupportGuest {
+  tokenHash String @id @db.Char(64)
+  expiresAt DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  revokedAt DateTime? @db.Timestamptz(3)
+  conversations SupportConversation[]
+  @@index([expiresAt])
+}
+
+model SupportConversation {
+  id Int @id @default(autoincrement())
+  ownerType SupportOwnerType
+  customerId Int?
+  customer User? @relation("SupportCustomer", fields: [customerId], references: [id], onDelete: Restrict)
+  guestHash String? @db.Char(64)
+  guest SupportGuest? @relation(fields: [guestHash], references: [tokenHash], onDelete: Restrict)
+  clientConversationId String @db.Uuid
+  agentId Int?
+  agent User? @relation("SupportAgent", fields: [agentId], references: [id], onDelete: Restrict)
+  status SupportStatus @default(waiting)
+  nextSequence Int @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  claimedAt DateTime? @db.Timestamptz(3)
+  closedAt DateTime? @db.Timestamptz(3)
+  messages SupportMessage[]
+  events SupportQueueEvent[]
+  @@unique([customerId, clientConversationId])
+  @@unique([guestHash, clientConversationId])
+  @@index([status, id])
+  @@index([customerId, id])
+  @@index([guestHash, id])
+  @@index([agentId, status, id])
+}
+
+model SupportMessage {
+  id Int @id @default(autoincrement())
+  conversationId Int
+  conversation SupportConversation @relation(fields: [conversationId], references: [id], onDelete: Restrict)
+  sequence Int
+  sender SupportSender
+  clientMessageId String @db.Uuid
+  body String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  @@unique([conversationId, sequence])
+  @@unique([conversationId, sender, clientMessageId])
+}
+
+model SupportQueueEvent {
+  id Int @id
+  conversationId Int
+  conversation SupportConversation @relation(fields: [conversationId], references: [id], onDelete: Restrict)
+  status SupportStatus
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model SupportQueueCursor {
+  id Int @id
+  sequence Int @default(0)
 }
 
 model AuthSession {

@@ -40,6 +40,7 @@ test('sales manager applies 25 percent discount and customer purchases at 75 TRY
   await shop.getByText('₺75,00').waitFor()
   await shop.getByText('25% off').waitFor()
   await shop.getByRole('button', { name: 'Add to cart' }).click()
+  await shop.getByRole('link', { name: 'Cart with 1 items' }).waitFor()
   await shop.goto('/checkout')
   await shop.getByLabel('Test card number').fill('4242 4242 4242 4242')
   const [payment] = await Promise.all([

@@ -22,7 +22,8 @@ export async function migratePrivateFields(raw, mode = '--dry-run', config = fie
           last = id;
           count.checked++;
           const marker = model === 'User' ? data.emailCipher :
-            model === 'Order' ? data.customerEmail : data.payload;
+            model === 'Order' ? data.customerEmail :
+            model === 'NotificationOutbox' ? data.payload : data.body;
           const encrypted = typeof marker === 'string' && marker.startsWith('enc:');
           if (!encrypted && (data.emailCipher != null ||
               Object.values(data).some(value => typeof value === 'string' && value.startsWith('enc:')))) {

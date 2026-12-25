@@ -43,9 +43,10 @@ export class MockBankIdempotencyError extends Error {
 }
 
 export function getSyntheticTestCard(paymentToken) {
-  const card = SYNTHETIC_TEST_CARDS[paymentToken];
-  if (!card) throw new MockBankValidationError('Unsupported mock payment token.');
-  return { ...card };
+  if (typeof paymentToken !== 'string' || !Object.hasOwn(SYNTHETIC_TEST_CARDS, paymentToken)) {
+    throw new MockBankValidationError('Unsupported mock payment token.');
+  }
+  return { ...SYNTHETIC_TEST_CARDS[paymentToken] };
 }
 
 function requireCardField(card, field) {

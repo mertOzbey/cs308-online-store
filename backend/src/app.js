@@ -22,6 +22,10 @@ export function createApp(prisma, {
   notificationWake,
 } = {}) {
   const app = express();
+  app.use('/api', (_req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
   app.use(express.json({ limit: '16kb' }));
   app.use('/api/admin/catalog', createCatalogAdminRouter(prisma, authConfig, { notificationWake }));
   app.use('/api/auth', createAuthRouter(prisma, authConfig));
@@ -103,7 +107,8 @@ export function createApp(prisma, {
     if (error.type === 'entity.too.large') {
       return res.status(413).json({ error: 'Request body is too large.' });
     }
-    return next(error);
+    if (res.headersSent) return res.end();
+    return res.status(500).json({ error: 'Request could not be completed.' });
   });
   return app;
 }

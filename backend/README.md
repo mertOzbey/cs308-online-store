@@ -1,5 +1,12 @@
 # Database setup (SCRUM-69 and SCRUM-70)
 
+## Required field protection (FINAL-01)
+
+Before running the server, CLI, seed or tests, follow the [key setup and offline upgrade guide](../docs/final/01.md).
+Keep FIELD_KEYS and EMAIL_INDEX_KEY outside Git and out of frontend builds.
+An existing store must be converted offline before use. Never regenerate keys
+for an existing store. Do not run old and new application versions together.
+
 ## User accounts and authentication (SCRUM-75 through SCRUM-78)
 
 The backend includes User/AuthSession migrations, a validated customer

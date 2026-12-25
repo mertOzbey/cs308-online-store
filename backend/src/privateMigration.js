@@ -1,0 +1,49 @@
+import { isDeepStrictEqual } from 'node:util';
+import { fieldKeys, protect, protectedFields, reveal } from './privateFields.js';
+
+// Run offline. Never log field values, SQL errors, ids or key material.
+export async function migratePrivateFields(raw, mode = '--dry-run', config = fieldKeys()) {
+  if (!['--dry-run', '--apply', '--verify'].includes(mode)) throw new Error('Invalid migration mode.');
+  return raw.$transaction(async tx => {
+    const summary = {};
+    for (const [model, fields] of Object.entries(protectedFields)) {
+      const store = tx[model[0].toLowerCase() + model.slice(1)];
+      const names = Object.keys(fields);
+      if (model === 'User') names.push('email', 'emailCipher');
+      const select = Object.fromEntries(['id', ...names].map(key => [key, true]));
+      let last;
+      const count = summary[model] = { checked: 0, pending: 0, written: 0 };
+      for (;;) {
+        const rows = await store.findMany({ select, orderBy: { id: 'asc' }, take: 100,
+          where: last === undefined ? {} : { id: { gt: last } } });
+        if (!rows.length) break;
+        for (const row of rows) {
+          const { id, ...data } = row;
+          last = id;
+          count.checked++;
+          const marker = model === 'User' ? data.emailCipher :
+            model === 'Order' ? data.customerEmail : data.payload;
+          const encrypted = typeof marker === 'string' && marker.startsWith('enc:');
+          if (!encrypted && (data.emailCipher != null ||
+              Object.values(data).some(value => typeof value === 'string' && value.startsWith('enc:')))) {
+            throw new Error('Mixed protection state. Review the offline copy.');
+          }
+          const plain = encrypted ? reveal(model, { ...data }, config) : { ...data };
+          delete plain.emailCipher;
+          if (encrypted && marker.startsWith('enc:' + config.active + ':') &&
+              Object.keys(fields).every(k => data[k].startsWith('enc:' + config.active + ':'))) continue;
+          count.pending++;
+          if (mode === '--verify') throw new Error('Backfill required.');
+          const next = protect(model, plain, config);
+          if (mode === '--apply') {
+            const saved = await store.update({ where: { id }, data: next, select });
+            delete saved.id;
+            if (!isDeepStrictEqual(reveal(model, saved, config), plain)) throw new Error('Verification failed.');
+            count.written++;
+          }
+        }
+      }
+    }
+    return summary;
+  }, { isolationLevel: 'Serializable', timeout: 120000 });
+}

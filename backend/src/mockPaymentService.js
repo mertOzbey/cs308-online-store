@@ -36,6 +36,7 @@ export function normalizeCheckoutRequest(request) {
       keys.some((key, index) => key !== CHECKOUT_FIELDS[index])) {
     throw new MockPaymentRequestError('Checkout accepts only idempotencyKey, items and paymentToken.');
   }
+  getSyntheticTestCard(request.paymentToken); // Reject non-token values before fingerprinting.
   let items;
   try {
     items = parseCartItems({ items: request.items });

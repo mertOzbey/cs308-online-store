@@ -18,10 +18,11 @@ enum UserRole {
 
 model User {
   id           Int           @id @default(autoincrement())
-  name         String        @db.VarChar(200)
-  taxId        String        @db.VarChar(100)
+  name         String
+  taxId        String
   email        String        @unique @db.VarChar(254)
-  homeAddress  String        @db.VarChar(1000)
+  emailCipher  String?
+  homeAddress  String
   passwordHash String        @db.VarChar(512)
   role         UserRole      @default(CUSTOMER)
   createdAt    DateTime      @default(now())
@@ -143,9 +144,9 @@ model Order {
   idempotencyKey  String                @db.Uuid
   mockPaymentReference String?          @db.VarChar(100)
   invoiceNumber   String                @unique
-  customerName    String                @db.VarChar(200)
-  customerEmail   String                @db.VarChar(254)
-  deliveryAddress String                @db.VarChar(1000)
+  customerName    String
+  customerEmail   String
+  deliveryAddress String
   purchasedAt     DateTime              @default(now()) @db.Timestamptz(3)
   updatedAt       DateTime              @updatedAt @db.Timestamptz(3)
   status          OrderStatus           @default(processing)
@@ -204,7 +205,7 @@ model NotificationOutbox {
   id            Int                @id @default(autoincrement())
   kind          NotificationKind
   dedupeKey     String             @unique @db.VarChar(160)
-  recipient     String             @db.VarChar(254)
+  recipient     String
   payload       Json
   messageId     String             @unique @db.VarChar(254)
   status        NotificationStatus @default(pending)

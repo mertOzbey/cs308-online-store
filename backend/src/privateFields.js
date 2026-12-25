@@ -5,6 +5,7 @@ export const protectedFields = {
   User: { name: 200, taxId: 100, homeAddress: 1000 },
   Order: { customerName: 200, customerEmail: 254, deliveryAddress: 1000 },
   NotificationOutbox: { recipient: 254, payload: null },
+  SupportMessage: { body: 4000 },
 };
 
 export function fieldKeys(env = process.env) {
@@ -67,7 +68,7 @@ export function protect(model, input, config) {
 
 // Relations in the current schema that point to protected records.
 const relations = { user: 'User', customer: 'User', decidedBy: 'User', receivedBy: 'User',
-  order: 'Order', orders: 'Order' };
+  order: 'Order', orders: 'Order', agent: 'User', messages: 'SupportMessage' };
 
 // Protect against writes hidden below e.g. product -> favorites -> customer.
 function rejectNestedWrites(data) {

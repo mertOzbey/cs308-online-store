@@ -6,6 +6,8 @@ export const protectedFields = {
   Order: { customerName: 200, customerEmail: 254, deliveryAddress: 1000 },
   NotificationOutbox: { recipient: 254, payload: null },
   SupportMessage: { body: 4000 },
+  SupportAttachment: { fingerprint: 64, content: null },
+  SupportCart: { items: null },
 };
 
 export function fieldKeys(env = process.env) {
@@ -59,7 +61,9 @@ export function protect(model, input, config) {
   for (const [field, limit] of Object.entries(protectedFields[model] ?? {})) {
     if (!(field in data)) continue;
     const value = data[field];
-    if (limit && (typeof value !== 'string' || !value.trim() || value.includes('\0') ||
+    // The message service permits an empty string only with a validated file.
+    const fileOnly = model === 'SupportMessage' && value === '';
+    if (limit && !fileOnly && (typeof value !== 'string' || !value.trim() || value.includes('\0') ||
         !value.isWellFormed() || [...value].length > limit)) throw new Error('Invalid protected field.');
     data[field] = seal(model + '.' + field, value, config);
   }
@@ -68,7 +72,8 @@ export function protect(model, input, config) {
 
 // Relations in the current schema that point to protected records.
 const relations = { user: 'User', customer: 'User', decidedBy: 'User', receivedBy: 'User',
-  order: 'Order', orders: 'Order', agent: 'User', messages: 'SupportMessage' };
+  order: 'Order', orders: 'Order', agent: 'User', messages: 'SupportMessage',
+  attachment: 'SupportAttachment', cart: 'SupportCart', message: 'SupportMessage' };
 
 // Protect against writes hidden below e.g. product -> favorites -> customer.
 function rejectNestedWrites(data) {

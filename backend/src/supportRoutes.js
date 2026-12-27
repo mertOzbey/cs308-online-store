@@ -1,8 +1,10 @@
 import { Router } from 'express';
+import { registerSupportContext } from './supportContext.js';
+import { createUploadHandler } from './supportUpload.js';
 import { createSupportIdentity } from './supportIdentity.js';
 import { createSupportStreams } from './supportStreams.js';
 import {
-  SupportError, failSupport, supportInput, supportInteger, supportPage,
+  SupportError, failSupport, supportInput, supportInteger, supportPage, supportUuid, readSupportAttachment,
   startSupportConversation, listSupportConversations, claimSupportConversation,
   closeSupportConversation, sendSupportMessage, requireSupportMembership, conversationDto, supportHistory,
 } from './supportService.js';
@@ -27,6 +29,7 @@ export function createSupportRouter(db, config, streamOptions) {
   const identity = createSupportIdentity(db, config);
   const streams = createSupportStreams(db, identity, streamOptions);
   const rate = createLimiter();
+  const upload = createUploadHandler();
 
   router.use((req, _res, next) => {
     try {
@@ -55,6 +58,7 @@ export function createSupportRouter(db, config, streamOptions) {
     } catch (error) { next(error); }
   });
 
+  registerSupportContext(router, db);
   router.post('/conversations', async (req, res) => {
     rate('start:' + req.support.rateKey, 10);
     const result = await startSupportConversation(db, req.support.actor, req.body);
@@ -82,7 +86,39 @@ export function createSupportRouter(db, config, streamOptions) {
   });
   router.post('/conversations/:id/messages', async (req, res) => {
     rate('message:' + req.support.rateKey, 60);
-    res.json(await sendSupportMessage(db, req.support.actor, supportInteger(req.params.id), req.body));
+    const id = supportInteger(req.params.id);
+    const { actor } = req.support;
+    supportInput(req.query, []);
+    if (!req.is('multipart/form-data')) {
+      return res.json(await sendSupportMessage(db, actor, id, req.body));
+    }
+    await requireSupportMembership(db, actor, id);
+    await upload(req, res, async ({ input, attachment }) => {
+      // A slow upload may outlive a session, guest cookie or role.
+      const current = await identity.resolve(req);
+      if (current.streamKey !== req.support.streamKey || current.actor.kind !== actor.kind) {
+        failSupport(403, 'SUPPORT_ROLE_REQUIRED', 'Support access changed.');
+      }
+      const message = await sendSupportMessage(db, actor, id, input, {
+        attachment,
+        afterAppend() {
+          if (res.destroyed) failSupport(400, 'UPLOAD_CANCELLED', 'Upload cancelled.');
+        },
+      });
+      res.json(message);
+    });
+  });
+  router.get('/conversations/:id/attachments/:attachmentId', async (req, res) => {
+    supportInput(req.query, []);
+    const file = await readSupportAttachment(db, req.support.actor,
+      supportInteger(req.params.id), supportUuid(req.params.attachmentId));
+    res.set({
+      'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
+      'Content-Disposition': 'attachment; filename="' + file.name + '"',
+      'Content-Type': file.contentType, 'Content-Length': String(file.size),
+      'Content-Security-Policy': "default-src 'none'; sandbox",
+    });
+    res.end(file.bytes);
   });
   router.post('/conversations/:id/close', async (req, res) => {
     supportInput(req.body, []);

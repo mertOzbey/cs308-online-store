@@ -81,6 +81,7 @@ model SupportConversation {
   claimedAt DateTime? @db.Timestamptz(3)
   closedAt DateTime? @db.Timestamptz(3)
   messages SupportMessage[]
+  cart SupportCart?
   events SupportQueueEvent[]
   @@unique([customerId, clientConversationId])
   @@unique([guestHash, clientConversationId])
@@ -99,8 +100,30 @@ model SupportMessage {
   clientMessageId String @db.Uuid
   body String
   createdAt DateTime @default(now()) @db.Timestamptz(3)
+  attachment SupportAttachment?
   @@unique([conversationId, sequence])
   @@unique([conversationId, sender, clientMessageId])
+}
+
+// File contents and replay fingerprints use the same key ring as chat text.
+model SupportAttachment {
+  id String @id @default(uuid()) @db.Uuid
+  messageId Int @unique
+  message SupportMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  uploader String @db.VarChar(70)
+  contentType String @db.VarChar(32)
+  size Int
+  fingerprint String
+  content String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  @@index([uploader, createdAt])
+}
+
+model SupportCart {
+  conversationId Int @id
+  conversation SupportConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  items Json
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
 }
 
 model SupportQueueEvent {

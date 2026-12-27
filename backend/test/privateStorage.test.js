@@ -26,9 +26,16 @@ test('offline conversion is repeatable and a fresh client reads authenticated sn
     ownerType: 'CUSTOMER', customerId: buyer.id, clientConversationId: randomUUID(),
   } });
   const supportText = 'Synthetic support message';
-  await raw.supportMessage.create({ data: {
+  const message = await raw.supportMessage.create({ data: {
     conversationId: conversation.id, sequence: 1, sender: 'owner', clientMessageId: randomUUID(), body: supportText,
   } });
+  const content = Buffer.from('Synthetic private attachment').toString('base64');
+  const items = [{ productId: 42, quantity: 7 }];
+  await raw.supportAttachment.create({ data: {
+    messageId: message.id, uploader: 'account:' + buyer.id, contentType: 'application/pdf',
+    size: 28, fingerprint: 'a'.repeat(64), content,
+  } });
+  await raw.supportCart.create({ data: { conversationId: conversation.id, items } });
   assert.equal((await migratePrivateFields(raw)).User.pending, 1);
   assert.equal((await raw.user.findFirst()).name, buyer.name);
   await assert.rejects(migratePrivateFields(raw, '--verify'));
@@ -39,8 +46,9 @@ test('offline conversion is repeatable and a fresh client reads authenticated sn
   await migratePrivateFields(raw, '--verify');
   await verifyPrivateStore(url);
   const stored = JSON.stringify(await Promise.all([raw.user.findMany(), raw.order.findMany(),
-    raw.notificationOutbox.findMany(), raw.supportMessage.findMany()]));
-  for (const secret of [buyer.name, buyer.email, buyer.homeAddress, buyer.taxId, notice.payload.note, supportText]) {
+    raw.notificationOutbox.findMany(), raw.supportMessage.findMany(),
+    raw.supportAttachment.findMany(), raw.supportCart.findMany()]));
+  for (const secret of [buyer.name, buyer.email, buyer.homeAddress, buyer.taxId, notice.payload.note, supportText, content, 'productId']) {
     assert.ok(!stored.includes(secret));
   }
   assert.deepEqual(await supportProfile(db, buyer.id), { id: buyer.id, name: buyer.name });
@@ -53,5 +61,13 @@ test('offline conversion is repeatable and a fresh client reads authenticated sn
   } }), /own model/);
   await migratePrivateFields(raw, '--apply', next);
   await migratePrivateFields(raw, '--verify', next);
+  const rotated = createDatabaseClient(url, next);
+  t.after(() => rotated.$disconnect());
+  const thread = await rotated.supportConversation.findUniqueOrThrow({
+    where: { id: conversation.id }, include: { cart: true, messages: { include: { attachment: true } } },
+  });
+  assert.deepEqual(thread.cart.items, items);
+  assert.equal(thread.messages[0].attachment.content, content);
+  await assert.rejects(fresh.supportAttachment.findFirst(), /authenticated/);
   await assert.rejects(fresh.user.findFirst(), /authenticated/);
 });

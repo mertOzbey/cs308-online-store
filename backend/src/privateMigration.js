@@ -10,20 +10,21 @@ export async function migratePrivateFields(raw, mode = '--dry-run', config = fie
       const store = tx[model[0].toLowerCase() + model.slice(1)];
       const names = Object.keys(fields);
       if (model === 'User') names.push('email', 'emailCipher');
-      const select = Object.fromEntries(['id', ...names].map(key => [key, true]));
+      const pk = model === 'SupportCart' ? 'conversationId' : 'id';
+      // An encrypted file can be several MiB. Verify and rotate one at a time.
+      const take = model === 'SupportAttachment' ? 1 : 100;
+      const select = Object.fromEntries([pk, ...names].map(key => [key, true]));
       let last;
       const count = summary[model] = { checked: 0, pending: 0, written: 0 };
       for (;;) {
-        const rows = await store.findMany({ select, orderBy: { id: 'asc' }, take: 100,
-          where: last === undefined ? {} : { id: { gt: last } } });
+        const rows = await store.findMany({ select, orderBy: { [pk]: 'asc' }, take,
+          where: last === undefined ? {} : { [pk]: { gt: last } } });
         if (!rows.length) break;
         for (const row of rows) {
-          const { id, ...data } = row;
+          const { [pk]: id, ...data } = row;
           last = id;
           count.checked++;
-          const marker = model === 'User' ? data.emailCipher :
-            model === 'Order' ? data.customerEmail :
-            model === 'NotificationOutbox' ? data.payload : data.body;
+          const marker = model === 'User' ? data.emailCipher : data[names[0]];
           const encrypted = typeof marker === 'string' && marker.startsWith('enc:');
           if (!encrypted && (data.emailCipher != null ||
               Object.values(data).some(value => typeof value === 'string' && value.startsWith('enc:')))) {
@@ -37,8 +38,8 @@ export async function migratePrivateFields(raw, mode = '--dry-run', config = fie
           if (mode === '--verify') throw new Error('Backfill required.');
           const next = protect(model, plain, config);
           if (mode === '--apply') {
-            const saved = await store.update({ where: { id }, data: next, select });
-            delete saved.id;
+            const saved = await store.update({ where: { [pk]: id }, data: next, select });
+            delete saved[pk];
             if (!isDeepStrictEqual(reveal(model, saved, config), plain)) throw new Error('Verification failed.');
             count.written++;
           }

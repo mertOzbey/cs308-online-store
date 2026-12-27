@@ -58,12 +58,19 @@ export const conversationDto = row => ({
   id: row.id, status: row.status, createdAt: row.createdAt, updatedAt: row.updatedAt,
   claimedAt: row.claimedAt, closedAt: row.closedAt, lastSequence: row.nextSequence,
 });
+// History, acknowledgements and SSE share a metadata-only projection.
+const attachmentFields = { id: true, contentType: true, size: true };
+const extensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'application/pdf': 'pdf', 'video/mp4': 'mp4' };
+function attachmentDto({ id, contentType, size }) {
+  return { id, name: 'attachment-' + id + '.' + extensions[contentType], contentType, size };
+}
 export const messageDto = row => ({
   sequence: row.sequence, sender: row.sender, clientMessageId: row.clientMessageId,
   body: row.body, createdAt: row.createdAt,
+  ...(row.attachment && { attachment: attachmentDto(row.attachment) }),
 });
 
-// Shared boundary for future context/attachment services. Actor must come from supportIdentity.
+// Actor must come from supportIdentity.
 export async function requireSupportMembership(db, actor, conversationId) {
   await validateSupportActor(db, actor);
   const where = actor.kind === 'SUPPORT_AGENT' ? { agentId: actor.id } : supportOwnerFilter(actor);
@@ -147,11 +154,41 @@ export async function closeSupportConversation(db, actor, id) {
   });
 }
 
-export async function sendSupportMessage(db, actor, id, input, { afterAppend } = {}) {
+async function saveAttachment(tx, actor, messageId, file) {
+  const uploader = actor.kind === 'GUEST' ? 'guest:' + actor.tokenHash : 'account:' + actor.id;
+  // Conversation locks alone do not cover simultaneous uploads to different chats.
+  // A transaction-scoped lock serializes the rolling allowance across server processes.
+  await tx.$queryRaw`SELECT 1::int AS locked FROM pg_advisory_xact_lock(hashtextextended(${uploader}, 0))`;
+  const usage = await tx.supportAttachment.aggregate({
+    where: { uploader, createdAt: { gt: new Date(Date.now() - 3600000) } },
+    _count: { _all: true }, _sum: { size: true },
+  });
+  if (usage._count._all >= 12 || (usage._sum.size ?? 0) + file.size > 20 * 1024 * 1024) {
+    failSupport(429, 'UPLOAD_QUOTA', 'The hourly allowance is 12 files and 20 MiB. Please try again later.');
+  }
+  return tx.supportAttachment.create({
+    data: { ...file, messageId, uploader }, select: attachmentFields,
+  });
+}
+
+export async function readSupportAttachment(db, actor, conversationId, id) {
+  const conversation = await requireSupportMembership(db, actor, conversationId);
+  if (conversation.status === 'closed') failSupport(409, 'CONVERSATION_CLOSED', 'This conversation is closed.');
+  const file = await db.supportAttachment.findFirst({
+    where: { id, message: { conversationId } }, select: { ...attachmentFields, content: true },
+  });
+  if (!file) failSupport(404, 'ATTACHMENT_NOT_FOUND', 'Attachment not found.');
+  const bytes = Buffer.from(file.content, 'base64');
+  if (bytes.length !== file.size) throw new Error('Attachment size mismatch.');
+  return { ...attachmentDto(file), bytes };
+}
+
+export async function sendSupportMessage(db, actor, id, input, { attachment, afterAppend } = {}) {
   const { clientMessageId, body } = supportInput(input, ['clientMessageId', 'body']);
   const key = supportUuid(clientMessageId);
-  if (typeof body !== 'string' || !body.trim() || !body.isWellFormed() ||
-      [...body].length > 4000 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(body)) {
+  const fileOnly = attachment && body === '';
+  if (typeof body !== 'string' || body.length > 8000 || (!fileOnly && !body.trim()) ||
+      !body.isWellFormed() || [...body].length > 4000 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(body)) {
     failSupport(400, 'INVALID_MESSAGE', 'Enter 1 to 4000 characters of plain text.');
   }
   return db.$transaction(async tx => {
@@ -163,9 +200,12 @@ export async function sendSupportMessage(db, actor, id, input, { afterAppend } =
     const sender = actor.kind === 'SUPPORT_AGENT' ? 'agent' : 'owner';
     const existing = await tx.supportMessage.findUnique({
       where: { conversationId_sender_clientMessageId: { conversationId: id, sender, clientMessageId: key } },
+      include: { attachment: { select: { ...attachmentFields, fingerprint: true } } },
     });
     if (existing) {
-      if (existing.body !== body) failSupport(409, 'MESSAGE_KEY_CONFLICT', 'This message key was used with different text.');
+      if (existing.body !== body || existing.attachment?.fingerprint !== attachment?.fingerprint) {
+        failSupport(409, 'MESSAGE_KEY_CONFLICT', 'This message key was used with different content.');
+      }
       return messageDto(existing);
     }
     if (row.status === 'closed') failSupport(409, 'CONVERSATION_CLOSED', 'This conversation is closed.');
@@ -175,8 +215,8 @@ export async function sendSupportMessage(db, actor, id, input, { afterAppend } =
     const message = await tx.supportMessage.create({
       data: { conversationId: id, sequence: updated.nextSequence, sender, clientMessageId: key, body },
     });
-    // Future validated attachment metadata can commit with the new message.
-    // Replays return the saved acknowledgement without invoking this hook.
+    if (attachment) message.attachment = await saveAttachment(tx, actor, message.id, attachment);
+    // A cancellation or hook failure also rolls back the file and sequence.
     await afterAppend?.(tx, { id: message.id, conversationId: id, sequence: message.sequence });
     return messageDto(message);
   });
@@ -184,6 +224,7 @@ export async function sendSupportMessage(db, actor, id, input, { afterAppend } =
 export async function supportHistory(db, actor, id, { after, limit }) {
   const conversation = await requireSupportMembership(db, actor, id);
   const rows = await db.supportMessage.findMany({
+    include: { attachment: { select: attachmentFields } },
     where: { conversationId: id, sequence: { gt: after } }, orderBy: { sequence: 'asc' }, take: limit + 1,
   });
   const page = rows.slice(0, limit);

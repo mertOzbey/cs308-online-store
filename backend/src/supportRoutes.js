@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { registerSupportContext } from './supportContext.js';
 import { createUploadHandler } from './supportUpload.js';
 import { createSupportIdentity } from './supportIdentity.js';
 import { createSupportStreams } from './supportStreams.js';
@@ -57,6 +58,7 @@ export function createSupportRouter(db, config, streamOptions) {
     } catch (error) { next(error); }
   });
 
+  registerSupportContext(router, db);
   router.post('/conversations', async (req, res) => {
     rate('start:' + req.support.rateKey, 10);
     const result = await startSupportConversation(db, req.support.actor, req.body);

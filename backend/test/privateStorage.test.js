@@ -35,7 +35,7 @@ test('offline conversion is repeatable and a fresh client reads authenticated sn
     messageId: message.id, uploader: 'account:' + buyer.id, contentType: 'application/pdf',
     size: 28, fingerprint: 'a'.repeat(64), content,
   } });
-  await raw.supportCart.create({ data: { conversationId: conversation.id, items } });
+  const cart = await raw.supportCart.create({ data: { conversationId: conversation.id, items } });
   assert.equal((await migratePrivateFields(raw)).User.pending, 1);
   assert.equal((await raw.user.findFirst()).name, buyer.name);
   await assert.rejects(migratePrivateFields(raw, '--verify'));
@@ -67,6 +67,7 @@ test('offline conversion is repeatable and a fresh client reads authenticated sn
     where: { id: conversation.id }, include: { cart: true, messages: { include: { attachment: true } } },
   });
   assert.deepEqual(thread.cart.items, items);
+  assert.deepEqual(thread.cart.updatedAt, cart.updatedAt);
   assert.equal(thread.messages[0].attachment.content, content);
   await assert.rejects(fresh.supportAttachment.findFirst(), /authenticated/);
   await assert.rejects(fresh.user.findFirst(), /authenticated/);

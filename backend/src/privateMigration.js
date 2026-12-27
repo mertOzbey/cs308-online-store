@@ -10,6 +10,8 @@ export async function migratePrivateFields(raw, mode = '--dry-run', config = fie
       const store = tx[model[0].toLowerCase() + model.slice(1)];
       const names = Object.keys(fields);
       if (model === 'User') names.push('email', 'emailCipher');
+      // Rotating keys must preserve the time of the customer's last cart sync.
+      if (model === 'SupportCart') names.push('updatedAt');
       const pk = model === 'SupportCart' ? 'conversationId' : 'id';
       // An encrypted file can be several MiB. Verify and rotate one at a time.
       const take = model === 'SupportAttachment' ? 1 : 100;

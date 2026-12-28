@@ -96,3 +96,30 @@ export function syncSupportCart(id, cartItems, { signal } = {}) {
 export function getSupportContext(id, { signal } = {}) {
   return request(conversation(id) + '/context', { signal })
 }
+
+// FINAL-04 owner conversation lifecycle. Keep all identity credentials in cookies.
+const supportRoot = '/api/support'
+
+export function establishSupportIdentity({ signal } = {}) {
+  return request(supportRoot + '/identity', { method: 'POST', body: {}, signal })
+}
+
+export function listSupportConversations(after = 0, { signal } = {}) {
+  return request(`${supportRoot}/conversations?after=${after}&limit=100`, { signal })
+}
+
+export function createSupportConversation(clientConversationId, { signal } = {}) {
+  return request(supportRoot + '/conversations', { method: 'POST', body: { clientConversationId }, signal })
+}
+
+export function getSupportMessages(id, after = 0, { signal } = {}) {
+  return request(`${conversation(id)}/messages?after=${after}&limit=100`, { signal })
+}
+
+export function closeSupportConversation(id, { signal } = {}) {
+  return request(conversation(id) + '/close', { method: 'POST', body: {}, signal })
+}
+
+export function openSupportEvents(id, after = 0) {
+  return new EventSource(`${conversation(id)}/events?after=${after}`)
+}

@@ -117,13 +117,13 @@ test('owner support widget persists across routes, reconnects, isolates identiti
     const response = await fetch('/api/support/conversations/' + id + '/context');
     const context = await response.json();
     return context.customer?.cart?.items?.some(item => item.productId === productId && item.quantity === 1);
-  }, { id: customerChat.id, productId: lamp.id });
+  }, { id: customerChat.id, productId: lamp.id }, { polling: 500 });
   await guest.getByRole('link', { name: 'Cart with 1 items' }).click();
   await guest.getByRole('button', { name: 'Remove ' + lamp.name }).click();
   await agent.waitForFunction(async id => {
     const response = await fetch('/api/support/conversations/' + id + '/context');
     return (await response.json()).customer?.cart?.items?.length === 0;
-  }, customerChat.id);
+  }, customerChat.id, { polling: 500 });
 
   await loginApi(second, rival);
   await openWidget(second);

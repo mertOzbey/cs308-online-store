@@ -143,18 +143,18 @@ export function useOwnerSupport(account, cartItems) {
       }
       return true
     }
-    async function history(notify) {
+    async function history(notify, signal = life.signal) {
       const id = scope.conversation.id
       let after = supportCursor(scope.messages)
       do {
-        const page = await getSupportMessages(id, after, { signal: life.signal })
-        if (!alive()) return
+        const page = await getSupportMessages(id, after, { signal })
+        if (!alive() || signal.aborted) return
         assignConversation(page.conversation)
         for (const message of page.messages) accept(message, notify)
         if (!page.hasMore) break
         if (page.nextAfter <= after) throw new Error('Support history could not be loaded.')
         after = page.nextAfter
-      } while (alive())
+      } while (alive() && !signal.aborted)
     }
     function finishClosed() {
       stopStream()
@@ -291,17 +291,19 @@ export function useOwnerSupport(account, cartItems) {
     scope.sendDraft = async () => {
       if (!alive() || !scope.initialized || scope.send || scope.closed) return
       if (!scope.draft.body.trim() && !scope.draft.file) return
-      scope.draft = { ...scope.draft, clientMessageId: scope.draft.clientMessageId ?? crypto.randomUUID() }
+      const retry = Boolean(scope.draft.clientMessageId)
+      scope.draft = { ...scope.draft, body: scope.draft.file && !scope.draft.body.trim() ? '' : scope.draft.body,
+        clientMessageId: scope.draft.clientMessageId ?? crypto.randomUUID() }
       const draft = scope.draft
       const controller = new AbortController()
       scope.send = controller
       const current = () => alive() && scope.send === controller && !scope.closed
       update({ draft, sending: true, progress: null, error: '', sendFailed: false })
       try {
-        if (scope.messages.size || draft.clientMessageId) {
+        if (retry) {
           // A previous acknowledgement may have been lost. Recover before
           // retrying, then use the exact same key, caption and file.
-          await history(true)
+          await history(true, controller.signal)
           if (!current() || controller.signal.aborted || scope.draft.clientMessageId !== draft.clientMessageId) return
         }
         const receipt = await sendSupportMessage(scope.conversation.id, draft, {
@@ -339,17 +341,17 @@ export function useOwnerSupport(account, cartItems) {
         const blob = await downloadSupportAttachment(scope.conversation.id, attachment, { signal: controller.signal })
         if (!alive() || scope.closed || controller.signal.aborted) return
         const url = URL.createObjectURL(blob)
+        const timer = setTimeout(() => {
+          URL.revokeObjectURL(url)
+          scope.urls.delete(url)
+        }, 1000)
+        scope.urls.set(url, timer)
         const link = document.createElement('a')
         link.href = url
         link.download = attachment.name
         link.rel = 'noopener'
         document.body.append(link)
         try { link.click() } finally { link.remove() }
-        const timer = setTimeout(() => {
-          URL.revokeObjectURL(url)
-          scope.urls.delete(url)
-        }, 1000)
-        scope.urls.set(url, timer)
       } catch (error) { fail(error, 'The attachment could not be downloaded.') }
       finally {
         if (scope.download === controller) scope.download = null

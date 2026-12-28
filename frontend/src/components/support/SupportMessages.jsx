@@ -7,10 +7,10 @@ export function supportFileSize(bytes) {
 // Shared presentational message list for the customer and the agent panel.
 // Content is always text, never interpreted as HTML or an external URL.
 export default function SupportMessages({ messages, ownSender = 'owner', onDownload, downloadsDisabled }) {
-  const end = useRef(null)
-  useEffect(() => { end.current?.scrollIntoView?.({ block: 'nearest' }) }, [messages])
+  const container = useRef(null)
+  useEffect(() => { if (container.current) container.current.scrollTop = container.current.scrollHeight }, [messages])
   return (
-    <div className="support-messages" role="log" aria-label="Support messages" aria-live="polite">
+    <div ref={container} className="support-messages" role="log" aria-label="Support messages" aria-live="polite">
       {!messages.length && <p className="support-empty">No messages yet. Send a message to start the conversation.</p>}
       {messages.map(message => {
         const own = message.sender === ownSender
@@ -32,7 +32,6 @@ export default function SupportMessages({ messages, ownSender = 'owner', onDownl
           </article>
         )
       })}
-      <div ref={end} aria-hidden="true" />
     </div>
   )
 }

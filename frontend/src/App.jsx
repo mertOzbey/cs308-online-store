@@ -25,6 +25,7 @@ import { useCart } from './hooks/useCart.js'
 import { getAccount, signOut } from './api/auth.js'
 import { submitCheckout } from './api/checkout.js'
 import RoleRoute from './components/RoleRoute.jsx'
+import SupportWidget from './components/support/SupportWidget.jsx'
 
 function ProductManagerRoute({ account, children }) {
   return <RoleRoute account={account} roles={['PRODUCT_MANAGER']} forbiddenTo="/">{children}</RoleRoute>
@@ -101,6 +102,7 @@ function InvoiceRoute({ account }) {
 }
 
 function App() {
+  const location = useLocation()
   const cart = useCart()
   const [account, setAccount] = useState(undefined)
   const [accountCheckFailed, setAccountCheckFailed] = useState(false)
@@ -157,6 +159,10 @@ function App() {
   return (
     <div className="app-shell">
       <Navbar cartItemCount={cart.count} account={account} onSignOut={handleSignOut} />
+      {account !== undefined && !accountCheckFailed && !signingOut &&
+        (!account || account.role === 'CUSTOMER') &&
+        !/^\/(admin|sales|support)(\/|$)/.test(location.pathname) &&
+        <SupportWidget key={(account?.id ?? 'guest') + ':' + authRevision.current} account={account} cartItems={cart.items} />}
       <main className="app-main">
         <Routes>
           <Route path="/" element={<Home />} />

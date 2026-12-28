@@ -141,3 +141,33 @@ it('shows a changed-stock warning in the cart and preserves the accepted item co
   expect(screen.getByRole('link', { name: 'Cart with 1 items' })).toBeInTheDocument();
   await waitFor(() => expect(screen.getByRole('button', { name: 'Remove Lipstick' })).toBeEnabled());
 });
+
+it('keeps the guest support widget and draft mounted while navigating storefront routes', async () => {
+  const chat = { id: 1, status: 'waiting', lastSequence: 0, updatedAt: '2026-12-01T00:00:00.000Z' };
+  const reply = (body, status = 200) => ({ ok: status < 400, status, json: async () => body });
+  const close = vi.fn();
+  vi.stubGlobal('EventSource', class {
+    close = close;
+    addEventListener() {}
+    constructor() { queueMicrotask(() => this.onopen?.()); }
+  });
+  vi.stubGlobal('fetch', vi.fn(async (url, options) => {
+    if (url === '/api/auth/me') return reply({}, 401);
+    if (url.startsWith('/api/categories')) return reply([]);
+    if (url.startsWith('/api/products')) return reply([]);
+    if (url === '/api/support/identity') return reply({ kind: 'GUEST' });
+    if (url.startsWith('/api/support/conversations?')) return reply({ conversations: [], hasMore: false });
+    if (url === '/api/support/conversations' && options.method === 'POST') return reply(chat);
+    if (url.startsWith('/api/support/conversations/1/messages?')) return reply({ conversation: chat, messages: [], hasMore: false });
+    throw new Error('Unexpected route ' + url);
+  }));
+  render(<MemoryRouter initialEntries={['/products']}><App /></MemoryRouter>);
+  fireEvent.click(await screen.findByRole('button', { name: 'Live support' }));
+  await screen.findByText('Waiting for a support representative…');
+  fireEvent.change(screen.getByRole('textbox', { name: 'Message to support' }), { target: { value: 'Persistent private draft' } });
+  fireEvent.click(screen.getByRole('link', { name: 'Cart with 0 items' }));
+  await screen.findByRole('heading', { name: 'Cart', level: 1 });
+  expect(screen.getByRole('textbox', { name: 'Message to support' })).toHaveValue('Persistent private draft');
+  expect(fetch.mock.calls.filter(([url]) => url === '/api/support/conversations')).toHaveLength(1);
+  expect(close).not.toHaveBeenCalled();
+});

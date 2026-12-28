@@ -109,3 +109,24 @@ it('refreshes the assigned context with the caller signal and never reuses a sta
   }))
   await expect(getSupportContext(23)).rejects.toMatchObject({ status: 403, code: 'SUPPORT_ROLE_REQUIRED' })
 })
+
+it('uses cookie-backed owner lifecycle routes and the sequence cursor without identity fields', async () => {
+  const { establishSupportIdentity, listSupportConversations, createSupportConversation,
+    getSupportMessages, closeSupportConversation, openSupportEvents } = await import('./support.js')
+  fetch.mockImplementation(async () => Response.json({}))
+  vi.stubGlobal('EventSource', class {
+    constructor(url) { this.url = url }
+  })
+  await establishSupportIdentity()
+  await listSupportConversations(10)
+  await createSupportConversation(clientMessageId)
+  await getSupportMessages(23, 7)
+  await closeSupportConversation(23)
+  const requestPaths = fetch.mock.calls.map(([url]) => url)
+  expect(requestPaths).toEqual([
+    '/api/support/identity', '/api/support/conversations?after=10&limit=100',
+    '/api/support/conversations', base + '/messages?after=7&limit=100', base + '/close',
+  ])
+  expect(JSON.parse(fetch.mock.calls[2][1].body)).toEqual({ clientConversationId: clientMessageId })
+  expect(openSupportEvents(23, 7).url).toBe(base + '/events?after=7')
+})

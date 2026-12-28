@@ -50,7 +50,8 @@ it('shows the pricing page and sales navigation to sales managers', async () => 
   expect(screen.getByRole('link', { name: 'Pricing' })).toHaveAttribute('href', '/sales')
   expect(screen.queryByRole('link', { name: 'Inventory' })).not.toBeInTheDocument()
   expect(screen.queryByRole('link', { name: /Cart with/ })).not.toBeInTheDocument()
-  expect(fetchMock).toHaveBeenCalledWith('/api/admin/catalog/pricing', expect.any(Object))
+  expect(screen.queryByRole('button', { name: 'Live support' })).not.toBeInTheDocument()
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('/api/admin/catalog/pricing', expect.any(Object)))
 })
 
 it.each(['CUSTOMER', 'PRODUCT_MANAGER', 'SUPPORT_AGENT'])('redirects %s away from /sales', async (role) => {
@@ -68,6 +69,7 @@ it('keeps the product manager navigation unchanged', async () => {
   expect(await screen.findByRole('navigation', { name: 'Store management' })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Inventory' })).toBeInTheDocument()
   expect(screen.queryByRole('link', { name: 'Pricing' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Live support' })).not.toBeInTheDocument()
 })
 
 it('sends guests to the login page', async () => {

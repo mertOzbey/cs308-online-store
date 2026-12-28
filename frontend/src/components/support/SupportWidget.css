@@ -1,0 +1,81 @@
+/* In-flow dock: no fixed overlay over cart, checkout or other page controls. */
+.support-dock {
+  width: 100%;
+  max-width: var(--layout-max-width, 1140px);
+  margin: 0 auto;
+  padding: .65rem var(--layout-gutter, 1rem) 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: .55rem;
+  min-width: 0;
+}
+.support-launcher {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  border-radius: 999px;
+  padding: .45rem 1rem;
+  font-weight: 600;
+}
+.support-unread {
+  background: #fff;
+  color: var(--color-primary, #77223d);
+  border-radius: 999px;
+  padding: 0 .4rem;
+  min-width: 1.35rem;
+  text-align: center;
+}
+.support-panel {
+  width: min(100%, 420px);
+  min-width: 0;
+  color: var(--color-text, #3a2430);
+  background: white;
+  border: 1px solid var(--color-border, #eddfe6);
+  border-radius: 12px;
+  box-shadow: var(--shadow-md, 0 10px 28px #3a243020);
+  overflow: hidden;
+}
+.support-panel[hidden] { display: none; }
+.support-header {
+  background: var(--color-primary-dark, #5c1a2f);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .85rem 1rem;
+}
+.support-header h2 { color: #fff; font-size: 1.5rem; margin: 0; }
+.support-header p { margin: 0; font-size: .9rem; }
+.support-dismiss { color: white; background: transparent; border: 1px solid #fff9; border-radius: 6px; font-size: 1.45rem; width: 2.25rem; height: 2.25rem; line-height: 1; }
+.support-status { padding: .65rem .9rem; display: flex; align-items: center; gap: .45rem; font-size: .9rem; background: var(--color-primary-light, #f7e9ee); }
+.support-indicator { width: .65rem; height: .65rem; background: #996318; border-radius: 50%; flex: 0 0 auto; }
+.support-indicator-live { background: #267243; }
+.support-messages { min-height: 8rem; max-height: min(37vh, 280px); overflow-y: auto; padding: .85rem; display: flex; flex-direction: column; gap: .65rem; overscroll-behavior: contain; }
+.support-empty { color: #705966; font-size: .9rem; margin: auto; text-align: center; }
+.support-message { max-width: 88%; align-self: flex-start; background: #f5eff1; border-radius: .7rem .7rem .7rem .15rem; padding: .55rem .7rem; overflow-wrap: anywhere; }
+.support-message-own { align-self: flex-end; background: var(--color-primary-light, #f7e9ee); border-radius: .7rem .7rem .15rem .7rem; }
+.support-message-meta { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: .3rem .75rem; font-size: .75rem; }
+.support-message-meta time { color: #705966; }
+.support-message-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.support-attachment { display: flex; align-items: center; gap: .5rem; max-width: 100%; border: 1px solid #ad8795; background: white; border-radius: .35rem; padding: .45rem; margin-top: .3rem; color: var(--color-primary, #77223d); text-align: left; }
+.support-attachment span, .support-file-preview span { min-width: 0; overflow-wrap: anywhere; }
+.support-attachment small { display: block; color: #705966; }
+.support-composer { border-top: 1px solid var(--color-border, #eddfe6); padding: .8rem .9rem; }
+.support-composer textarea { width: 100%; min-height: 3.5rem; max-height: 11rem; resize: vertical; border: 1px solid #ad8795; border-radius: .4rem; padding: .45rem; background: #fff; color: inherit; }
+.support-draft-help { display: flex; justify-content: space-between; gap: .5rem; font-size: .74rem; color: #705966; }
+.support-composer-actions { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+.support-file-preview, .support-upload { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .5rem; padding: .35rem; background: #f7f1f3; border-radius: .35rem; font-size: .85rem; }
+.support-file-preview span { flex: 1; }
+.support-file-preview button, .support-error button, .support-end { text-decoration: underline; background: transparent; border: 0; color: var(--color-primary, #77223d); }
+.support-upload progress { width: 100%; }
+.support-error { color: #9b2424; font-size: .85rem; margin: .4rem .9rem; overflow-wrap: anywhere; }
+.support-retry { margin: .9rem; }
+.support-end { display: block; font-size: .85rem; margin: 0 auto .65rem; }
+.support-dock button:focus-visible, .support-dock textarea:focus-visible { outline: 3px solid #9a755c; outline-offset: 2px; }
+.support-dock button:disabled { opacity: .65; cursor: not-allowed; }
+@media (max-width: 480px) {
+  .support-dock { padding-inline: .75rem; }
+  .support-panel { width: 100%; }
+  .support-message { max-width: 95%; }
+}

@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { downloadSupportAttachment, getSupportContext, sendSupportMessage, syncSupportCart } from './support.js'
+import {
+  claimSupportConversation, downloadSupportAttachment, getSupportContext, listSupportQueue,
+  sendSupportMessage, syncSupportCart,
+} from './support.js'
 
 const base = '/api/support/conversations/23'
 const clientMessageId = 'fdbed375-befc-4eaf-819c-d24edb12ef66'
@@ -129,4 +132,14 @@ it('uses cookie-backed owner lifecycle routes and the sequence cursor without id
   ])
   expect(JSON.parse(fetch.mock.calls[2][1].body)).toEqual({ clientConversationId: clientMessageId })
   expect(openSupportEvents(23, 7).url).toBe(base + '/events?after=7')
+})
+
+it('lists the waiting queue and claims a conversation without extra fields', async () => {
+  fetch.mockResolvedValueOnce(Response.json({ conversations: [{ id: 5, status: 'waiting' }], nextAfter: 5, hasMore: false }))
+  await expect(listSupportQueue()).resolves.toMatchObject({ conversations: [{ id: 5, status: 'waiting' }] })
+  fetch.mockResolvedValueOnce(Response.json({ id: 5, status: 'claimed', lastSequence: 0 }))
+  await expect(claimSupportConversation(5)).resolves.toMatchObject({ id: 5, status: 'claimed' })
+  expect(fetch).toHaveBeenLastCalledWith('/api/support/conversations/5/claim', expect.objectContaining({
+    method: 'POST', body: '{}', credentials: 'same-origin',
+  }))
 })

@@ -123,3 +123,15 @@ export function closeSupportConversation(id, { signal } = {}) {
 export function openSupportEvents(id, after = 0) {
   return new EventSource(`${conversation(id)}/events?after=${after}`)
 }
+
+export function listSupportQueue(after = 0, { signal } = {}) {
+  return request(`${supportRoot}/queue?after=${after}&limit=100`, { signal })
+}
+
+export function claimSupportConversation(id, { signal } = {}) {
+  return request(conversation(id) + '/claim', { method: 'POST', body: {}, signal })
+}
+
+export function openSupportQueueEvents(after = 0) {
+  return new EventSource(`${supportRoot}/queue/events?after=${after}`)
+}

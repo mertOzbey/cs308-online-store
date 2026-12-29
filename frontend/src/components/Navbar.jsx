@@ -37,6 +37,18 @@ function Navbar({ cartItemCount = 0, account, onSignOut }) {
     </nav>
   }
 
+  if (account?.role === 'SUPPORT_AGENT') {
+    return <nav className="border-bottom bg-body-tertiary" aria-label="Support desk">
+      <div className="container d-flex flex-wrap gap-3 align-items-center py-3">
+        <Link className="navbar-brand fw-semibold" to="/support">Sulina Support</Link>
+        <NavLink to="/support" end>Conversations</NavLink>
+        <span className="ms-auto small">{account.name}</span>
+        <button className="btn btn-sm btn-outline-primary" onClick={handleSignOut} disabled={signingOut}>Sign out</button>
+        {signOutError && <p role="alert">{signOutError}</p>}
+      </div>
+    </nav>
+  }
+
   if (account?.role === 'SALES_MANAGER') {
     return <nav className="border-bottom bg-body-tertiary" aria-label="Sales management">
       <div className="container d-flex flex-wrap gap-3 align-items-center py-3">

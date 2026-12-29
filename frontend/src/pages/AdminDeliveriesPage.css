@@ -105,6 +105,7 @@
   margin: 0 0 12px;
   color: var(--color-text-muted);
   font-size: 0.95rem;
+  overflow-wrap: anywhere;
 }
 
 .admin-delivery-card__items {

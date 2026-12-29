@@ -78,6 +78,7 @@ function AuthPage({ mode, onLogin, returnTo }) {
         let destination = returnTo
         if (user.role === 'PRODUCT_MANAGER' && !returnTo.startsWith('/admin/')) destination = '/admin'
         if (user.role === 'SALES_MANAGER') destination = '/sales'
+        if (user.role === 'SUPPORT_AGENT') destination = '/support'
         navigate(destination, { replace: true })
       }
     } catch (error) {

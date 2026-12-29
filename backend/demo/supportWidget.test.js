@@ -98,7 +98,7 @@ test('owner support widget persists across routes, reconnects, isolates identiti
   // Sign in through the storefront: a new owner identity must not inherit guest chat.
   await guest.getByRole('link', { name: 'Login', exact: true }).click();
   await guest.getByLabel('Email address').fill(buyer.email);
-  await guest.getByLabel('Password').fill(password);
+  await guest.getByLabel('Password', { exact: true }).fill(password);
   await guest.getByRole('button', { name: 'Sign in', exact: true }).click();
   await guest.getByRole('button', { name: 'Sign out' }).waitFor();
   assert.equal(await guest.getByText('Guest private <b>plain text</b>', { exact: true }).count(), 0);

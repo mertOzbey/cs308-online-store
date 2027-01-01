@@ -67,13 +67,13 @@ export function useAgentSupport(account) {
       const user = await getAccount(life.signal)
       if (!alive()) return false
       if (user?.id !== accountId || user?.role !== 'SUPPORT_AGENT') {
-        update({ error: 'Your session changed. Sign in again as a support agent.', queueConnection: 'error' })
+        deny()
         return false
       }
       const identity = await establishSupportIdentity({ signal: life.signal })
       if (!alive()) return false
       if (identity.kind !== 'SUPPORT_AGENT') {
-        update({ error: 'Support access is unavailable for this account.', queueConnection: 'error' })
+        deny()
         return false
       }
       return true
@@ -91,6 +91,16 @@ export function useAgentSupport(account) {
       scope.timer = null
       scope.source?.close()
       scope.source = null
+    }
+    const deny = () => {
+      if (!alive()) return
+      update({ waiting: [], assigned: [], error: 'Support access ended. Sign in again.', queueConnection: 'error' })
+      chatRef.current?.deny?.()
+      setSelectedId(null)
+      setChat(chatView())
+      setSeen({})
+      life.abort()
+      stop()
     }
     const schedule = delay => {
       if (!alive()) return
@@ -111,14 +121,12 @@ export function useAgentSupport(account) {
         stream.onopen = () => { if (alive() && scope.source === stream) update({ queueConnection: 'online' }) }
         stream.onmessage = () => { if (alive()) void refresh().catch(() => schedule()) }
         stream.addEventListener('queue', () => { if (alive()) void refresh().catch(() => schedule()) })
-        stream.addEventListener('authorization-ended', () => {
-          if (alive()) update({ error: 'Support access ended. Sign in again.', queueConnection: 'error' })
-        })
+        stream.addEventListener('authorization-ended', deny)
         for (const name of ['reconnect', 'unavailable', 'shutdown']) stream.addEventListener(name, () => schedule())
         stream.onerror = () => { if (alive() && scope.source === stream) schedule() }
       } catch (error) {
         if (!alive() || cancelled(error)) return
-        if (accessLost(error)) update({ error: 'Support access ended. Sign in again.', queueConnection: 'error' })
+        if (accessLost(error)) deny()
         else schedule()
       }
     }
@@ -132,7 +140,7 @@ export function useAgentSupport(account) {
   }, [accountId, account?.role, attempt])
 
   useEffect(() => {
-    if (!selectedId || !accountId) {
+    if (!selectedId || !accountId || account?.role !== 'SUPPORT_AGENT') {
       setChat(chatView())
       return
     }
@@ -140,6 +148,7 @@ export function useAgentSupport(account) {
     const scope = {
       conversation: null, messages: new Map(), draft: emptyDraft(), source: null, timer: null,
       retry: 0, send: null, download: null, urls: new Map(), context: null, closed: false,
+      contextRequest: null, contextPending: false, contextTimer: null,
     }
     chatRef.current = scope
     const alive = () => !life.signal.aborted && chatRef.current === scope
@@ -155,6 +164,11 @@ export function useAgentSupport(account) {
       scope.send = null
       scope.download?.abort()
       scope.download = null
+      clearInterval(scope.contextTimer)
+      scope.contextTimer = null
+      scope.contextRequest?.abort()
+      scope.contextRequest = null
+      scope.contextPending = false
       for (const [url, timer] of scope.urls) { clearTimeout(timer); URL.revokeObjectURL(url) }
       scope.urls.clear()
       scope.draft = emptyDraft()
@@ -166,6 +180,12 @@ export function useAgentSupport(account) {
       scope.messages.clear()
       scope.conversation = null
     }
+    const deny = () => {
+      if (!alive()) return
+      setChat({ ...chatView(), connection: 'unauthorized', error: 'Support access ended. Sign in again.' })
+      dispose()
+    }
+    scope.deny = deny
     const assign = conversation => {
       if (!alive() || !conversation) return
       if (scope.conversation?.id === conversation.id) {
@@ -204,14 +224,28 @@ export function useAgentSupport(account) {
       } while (alive())
     }
     const loadContext = async () => {
+      if (!alive() || scope.closed) return
+      if (scope.contextRequest) { scope.contextPending = true; return }
+      const controller = new AbortController()
+      scope.contextRequest = controller
       try {
-        const context = await getSupportContext(selectedId, { signal: life.signal })
-        if (alive()) patch({ context, contextError: '' })
+        const context = await getSupportContext(selectedId, { signal: controller.signal })
+        if (alive() && scope.contextRequest === controller) patch({ context, contextError: '' })
       } catch (error) {
         if (!alive() || cancelled(error)) return
-        patch({ context: null, contextError: error.message || 'Customer context is unavailable.' })
+        if (accessLost(error)) deny()
+        else patch({ context: null, contextError: error.message || 'Customer context is unavailable.' })
+      } finally {
+        if (scope.contextRequest === controller) {
+          scope.contextRequest = null
+          if (scope.contextPending && alive() && !scope.closed) {
+            scope.contextPending = false
+            void loadContext()
+          }
+        }
       }
     }
+    scope.refreshContext = loadContext
     const schedule = delay => {
       if (!alive() || scope.closed) return
       stop()
@@ -225,7 +259,10 @@ export function useAgentSupport(account) {
       scope.source = stream
       stream.onopen = () => { if (alive() && scope.source === stream) patch({ connection: 'online' }) }
       stream.onmessage = event => { try { accept(JSON.parse(event.data)) } catch { schedule() } }
-      stream.addEventListener('conversation', event => { try { assign(JSON.parse(event.data)) } catch { schedule() } })
+      stream.addEventListener('conversation', event => {
+        if (!alive() || scope.source !== stream) return
+        try { assign(JSON.parse(event.data)); void loadContext() } catch { schedule() }
+      })
       stream.addEventListener('closed', () => {
         if (!alive()) return
         scope.closed = true
@@ -233,7 +270,7 @@ export function useAgentSupport(account) {
         release()
         patch({ connection: 'closed', closing: false })
       })
-      stream.addEventListener('authorization-ended', () => dispose())
+      stream.addEventListener('authorization-ended', deny)
       for (const name of ['reconnect', 'unavailable', 'shutdown']) stream.addEventListener(name, () => schedule())
       stream.onerror = () => schedule()
     }
@@ -245,7 +282,7 @@ export function useAgentSupport(account) {
         else connect()
       } catch (error) {
         if (!alive() || cancelled(error)) return
-        if (accessLost(error)) dispose()
+        if (accessLost(error)) deny()
         else schedule(error.status === 429 ? 60000 : undefined)
       }
     }
@@ -272,7 +309,7 @@ export function useAgentSupport(account) {
         if (alive() && scope.send === controller) accept(receipt)
       } catch (error) {
         if (!alive() || scope.send !== controller) return
-        if (accessLost(error)) dispose()
+        if (accessLost(error)) deny()
         else patch({ error: cancelled(error) ? 'Send cancelled. Your draft is still available.' : error.message, sendFailed: true })
       } finally {
         if (scope.send === controller) {
@@ -285,7 +322,7 @@ export function useAgentSupport(account) {
       scope.send?.abort()
       patch({ error: 'Send cancelled. Your draft is still available.', sendFailed: true })
     }
-    scope.download = async attachment => {
+    scope.downloadFile = async attachment => {
       if (!alive() || scope.closed || scope.download) return
       const controller = new AbortController()
       scope.download = controller
@@ -302,7 +339,10 @@ export function useAgentSupport(account) {
         document.body.append(link)
         try { link.click() } finally { link.remove() }
       } catch (error) {
-        if (alive() && !cancelled(error)) patch({ error: error.message || 'The attachment could not be downloaded.' })
+        if (alive() && !cancelled(error)) {
+          if (accessLost(error)) deny()
+          else patch({ error: error.message || 'The attachment could not be downloaded.' })
+        }
       } finally {
         if (scope.download === controller) {
           scope.download = null
@@ -330,18 +370,19 @@ export function useAgentSupport(account) {
       if (!alive()) return
       setSeen(current => ({ ...current, [selectedId]: supportCursor(scope.messages) }))
       void loadContext()
+      if (!scope.closed) scope.contextTimer = setInterval(() => { void loadContext() }, 10000)
       if (scope.closed) patch({ connection: 'closed' })
       else connect()
     }).catch(error => {
       if (!alive() || cancelled(error)) return
-      if (accessLost(error)) dispose()
+      if (accessLost(error)) deny()
       else patch({ connection: 'error', error: error.message || 'Conversation could not be loaded.' })
     })
     return () => {
       dispose()
       if (chatRef.current === scope) chatRef.current = null
     }
-  }, [selectedId, accountId])
+  }, [selectedId, accountId, account?.role])
 
   async function claimConversation(id) {
     try {
@@ -366,6 +407,7 @@ export function useAgentSupport(account) {
   }
 
   function selectConversation(id) {
+    if (id === selectedId) return
     setSelectedId(id)
     setChat(chatView())
   }
@@ -382,7 +424,8 @@ export function useAgentSupport(account) {
     editDraft: patch => chatRef.current?.edit(patch),
     sendDraft: () => chatRef.current?.sendDraft(),
     cancelSend: () => chatRef.current?.cancel(),
-    downloadFile: attachment => chatRef.current?.download(attachment),
+    downloadFile: attachment => chatRef.current?.downloadFile(attachment),
+    refreshContext: () => chatRef.current?.refreshContext?.(),
     closeConversation: () => chatRef.current?.close(),
   }
 }

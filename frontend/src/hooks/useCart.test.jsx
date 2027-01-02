@@ -4,7 +4,7 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import { useCart } from './useCart.js';
 import { GUEST_CART_STORAGE_KEY, loadAccountCart } from '../utils/cartStorage.js';
 
-const product = { id: 1, name: 'Lipstick', stockQuantity: 10 };
+const product = { id: 1, name: 'Lipstick', price: '25.00', stockQuantity: 10 };
 function reply(valid, reason = null, availableQuantity = 10) {
   return { ok: true, json: async () => ({ valid, items: [{ productId: 1, availableQuantity, reason }] }) };
 }

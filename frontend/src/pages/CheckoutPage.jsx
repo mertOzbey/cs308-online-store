@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { formatPrice } from '../utils/productFormat.js'
 import { resolveTestCard, TEST_CARDS } from '../utils/testCard.js'
@@ -31,6 +31,13 @@ export default function CheckoutPage({
   const submitting = useRef(false)
   const completed = useRef(false)
   const attempt = useRef(null)
+  const lifecycle = useRef(null)
+
+  useEffect(() => {
+    const scope = { active: true }
+    lifecycle.current = scope
+    return () => { scope.active = false }
+  }, [])
 
   const items = cart.items
   const total = calculateTotal(items)
@@ -53,6 +60,7 @@ export default function CheckoutPage({
 
     submitting.current = true
     setPending(true)
+    const scope = lifecycle.current
 
     let confirmedOrderId = null
 
@@ -80,6 +88,10 @@ export default function CheckoutPage({
         idempotencyKey: attempt.current.key,
       })
 
+      // The server may commit after this screen is left. Its late receipt must
+      // not navigate or clear the cart belonging to a newer page/account.
+      if (!scope.active) return
+
       const { status, body } = response
 
       if (
@@ -105,13 +117,13 @@ export default function CheckoutPage({
         )
       }
     } catch {
-      setError('Unable to complete payment. Please try again.')
+      if (scope.active) setError('Unable to complete payment. Please try again.')
     } finally {
       submitting.current = false
-      setPending(false)
+      if (scope.active) setPending(false)
     }
 
-    if (confirmedOrderId !== null) {
+    if (scope.active && confirmedOrderId !== null) {
       onSuccess(confirmedOrderId)
     }
   }

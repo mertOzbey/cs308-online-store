@@ -99,30 +99,34 @@ export function createCheckoutRouter(prisma, authConfig, {
 
   async function complete(customerId, checkout) {
     try {
-      // A cancelled checkout can be retried after a restart or on another server.
-      // Look it up before quoting the current catalog or calling the mock bank.
-      const cancelled = await prisma.order.findUnique({
-        where: { customerId_idempotencyKey: { customerId, idempotencyKey: checkout.idempotencyKey }, status: 'cancelled' },
+      // Every committed checkout survives a restart or another server instance.
+      // Replay its purchased snapshot before consulting a changed/removed catalog
+      // or asking the mock bank to authorize the same purchase again.
+      const persisted = await prisma.order.findUnique({
+        where: { customerId_idempotencyKey: { customerId, idempotencyKey: checkout.idempotencyKey } },
         include: { items: { orderBy: { productId: 'asc' } }, invoiceEmail: true },
       });
-      if (cancelled) {
+      if (persisted) {
         if (checkout.paymentToken !== MOCK_PAYMENT_TOKENS.approved ||
-            cancelled.items.length !== checkout.items.length || cancelled.items.some((item, index) =>
+            persisted.items.length !== checkout.items.length || persisted.items.some((item, index) =>
               item.productId !== checkout.items[index].productId || item.quantity !== checkout.items[index].quantity)) {
           return { ...knownFailure(new MockBankIdempotencyError()), forgetAttempt: true };
         }
-        const { invoiceEmail: delivery, invoiceNumber } = cancelled;
+        const { invoiceEmail: delivery, invoiceNumber } = persisted;
+        const invoiceEmailResult = persisted.status === 'cancelled'
+          ? delivery ? {
+            status: delivery.status, invoiceNumber, messageId: delivery.messageId,
+            attemptCount: delivery.attemptCount,
+          } : { status: 'disabled' }
+          : await deliverInvoice(persisted);
         return {
           status: 201,
-          order: cancelled,
+          order: persisted,
           body: {
-            payment: { status: 'approved', reference: cancelled.mockPaymentReference ??
+            payment: { status: 'approved', reference: persisted.mockPaymentReference ??
               defaultMockPaymentReference({ customerId, idempotencyKey: checkout.idempotencyKey }) },
-            order: serializeOrder(cancelled),
-            invoiceEmail: delivery ? {
-              status: delivery.status, invoiceNumber, messageId: delivery.messageId,
-              attemptCount: delivery.attemptCount,
-            } : { status: 'disabled' },
+            order: serializeOrder(persisted),
+            invoiceEmail: invoiceEmailResult,
           },
         };
       }

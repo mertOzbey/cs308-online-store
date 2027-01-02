@@ -53,6 +53,7 @@ function CheckoutRoute({ account, cart }) {
   return (
     <RoleRoute account={account} roles={['CUSTOMER']}>
       <CheckoutPage
+        key={account.id}
         cart={cart}
         submitCheckout={submitCheckout}
         onSuccess={(orderId) => {

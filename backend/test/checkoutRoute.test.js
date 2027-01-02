@@ -247,3 +247,28 @@ test('a stock conflict is terminal and never becomes an order or successful paym
   assert.deepEqual(await counts(scarce), { stockQuantity: 5, salesCount: 0 });
   assert.equal(await db.order.count({ where: { customerId: conflictBuyer.id } }), 0);
 });
+
+test('a persisted paid checkout replays after restart even when its product is removed', async () => {
+  const key = randomUUID();
+  const initial = await checkout(requestBody(key));
+  assert.equal(initial.status, 201);
+  const receipt = await initial.json();
+  await db.product.update({ where: { id: product.id }, data: { listingState: 'removed', price: '99.99' } });
+  for (const status of ['processing', 'in_transit', 'delivered']) {
+    await db.order.update({ where: { id: receipt.order.orderId }, data: { status } });
+    await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+    server = createTestApp(db, { authConfig: config }).listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    base = `http://127.0.0.1:${server.address().port}`;
+    const replay = await checkout(requestBody(key));
+    assert.equal(replay.status, 201, status);
+    assert.deepEqual(await replay.json(), { ...receipt,
+      order: { ...receipt.order, status: status === 'in_transit' ? 'in-transit' : status } });
+    assert.deepEqual(await counts(), { stockQuantity: 3, salesCount: 2 });
+    assert.equal(await db.order.count({ where: { customerId: buyer.id } }), 1);
+    const differentCart = await checkout(requestBody(key, 'mock_approve', 1));
+    assert.equal(differentCart.status, 409);
+    const differentPayment = await checkout(requestBody(key, 'mock_decline'));
+    assert.equal(differentPayment.status, 409);
+  }
+});

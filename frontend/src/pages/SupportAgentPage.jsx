@@ -73,6 +73,7 @@ function ContextPanel({ context, error, onRetry }) {
           ))}</ul>}
       </section>
       <p className="support-agent-muted">Context as of {new Date(context.asOf).toLocaleString()}.</p>
+      <button type="button" className="btn btn-sm btn-outline-primary" onClick={onRetry}>Refresh context</button>
     </aside>
   )
 }
@@ -85,7 +86,8 @@ export default function SupportAgentPage({ account }) {
     const timer = setInterval(() => setNow(Date.now()), 30000)
     return () => clearInterval(timer)
   }, [])
-  const disabled = support.chat.conversation?.status === 'closed' || support.chat.closing
+  const disabled = !support.chat.conversation || support.chat.connection === 'unauthorized' ||
+    support.chat.conversation.status === 'closed' || support.chat.closing
   async function handleClaim(id) {
     setClaimingId(id)
     try { await support.claimConversation(id) }
@@ -138,7 +140,7 @@ export default function SupportAgentPage({ account }) {
                     {unread > 0 && <span className="support-agent-unread">{unread} unread</span>}
                   </p>
                 </div>
-                <motionButtons support={support} disabled={disabled} />
+                <MotionButtons support={support} disabled={disabled} />
               </header>
               {support.chat.error && <p className="support-agent-alert" role="alert">{support.chat.error}</p>}
               <div className="support-agent-chat">
@@ -149,11 +151,7 @@ export default function SupportAgentPage({ account }) {
                   onEdit={support.editDraft} onSend={support.sendDraft} onCancel={support.cancelSend} />
               </div>
               <ContextPanel context={support.chat.context} error={support.chat.contextError}
-                onRetry={() => {
-                  const id = support.selectedId
-                  support.clearSelection()
-                  support.selectConversation(id)
-                }} />
+                onRetry={support.refreshContext} />
             </>
           )}
         </div>
@@ -162,7 +160,7 @@ export default function SupportAgentPage({ account }) {
   )
 }
 
-function motionButtons({ support, disabled }) {
+function MotionButtons({ support, disabled }) {
   return (
     <div className="support-agent-chat__actions">
       <button type="button" className="btn btn-sm btn-outline-secondary" onClick={support.clearSelection}>Back to queue</button>
